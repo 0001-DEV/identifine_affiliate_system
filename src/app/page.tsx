@@ -413,7 +413,7 @@ export default function HomePage() {
               <Link
                 href="/pricing"
                 style={{ backgroundColor: "#FFFFFF", color: "#000000" }}
-                className="rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-black px-8 py-3.5 sm:px-9 sm:py-4 text-sm sm:text-base font-medium shadow-sm hover:scale-105 transition"
+                className="btn-white rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-black px-8 py-3.5 sm:px-9 sm:py-4 text-sm sm:text-base font-medium shadow-sm hover:scale-105 transition"
               >
                 Affiliate Commission Guide
               </Link>

@@ -326,31 +326,34 @@ button.bg-black:hover {
   color: #FFFFFF !important;
 }
 
-/* SOLID WHITE BUTTONS (such as Affiliate Commission Guide) MUST ALWAYS STAY SOLID WHITE WITH BLACK TEXT */
-a.bg-white,
-button.bg-white,
+/* SOLID WHITE BUTTONS (such as Affiliate Commission Guide) */
 .btn-white,
-[class*="bg-white"] a,
-[data-dark="true"] a.bg-white,
-[data-dark="true"] button.bg-white {
+a.btn-white,
+button.btn-white {
   background-color: #FFFFFF !important;
   color: #000000 !important;
 }
 
-a.bg-white *,
-button.bg-white *,
 .btn-white *,
-[data-dark="true"] a.bg-white *,
-[data-dark="true"] button.bg-white * {
+a.btn-white *,
+button.btn-white * {
   color: #000000 !important;
 }
 
-a.bg-white:hover,
-button.bg-white:hover,
-[data-dark="true"] a.bg-white:hover,
-[data-dark="true"] button.bg-white:hover {
+.btn-white:hover,
+a.btn-white:hover,
+button.btn-white:hover {
   background-color: #F5F5F5 !important;
   color: #000000 !important;
+}
+
+/* Footer links and text must never inherit white backgrounds */
+footer a,
+footer p,
+footer span:not([class*="bg-white"]),
+footer li,
+footer h4 {
+  background-color: transparent !important;
 }
 
 /* Dark background sections must ALWAYS preserve their dark background and pure white text */

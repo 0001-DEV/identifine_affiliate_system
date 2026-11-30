@@ -68,12 +68,12 @@ const cr8Services = [
 ];
 
 export function MarketingNav() {
-  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [productsDropdownOpen, setProductsDropdownOpen] = useState(false);
-  const [isOverDark, setIsOverDark] = useState<boolean>(pathname === "/");
+  const [isOverDark, setIsOverDark] = useState<boolean>(false);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const pathname = usePathname();
 
   // Navigation items: Partners links directly to the Clients section, Clients removed as standalone
   const navLinks = [
@@ -122,8 +122,7 @@ export function MarketingNav() {
       // 1. Check if near very top of page
       if (scrollY < 80) {
         setActiveId("hero");
-        const heroEl = document.getElementById("hero");
-        setIsOverDark(heroEl ? heroEl.getAttribute("data-dark") === "true" : true);
+        setIsOverDark(false);
         return;
       }
 
@@ -232,10 +231,10 @@ export function MarketingNav() {
               className="h-7 sm:h-8 w-auto object-contain transition-transform group-hover:scale-105 duration-200"
             />
             <img
-              src="/xtreme-cardz-text.png"
+              src={isOverDark ? "/xtreme-cardz-text-white.png" : "/xtreme-cardz-text.png"}
               alt="Xtreme Cardz Text"
               className={`h-3.5 sm:h-4 w-auto object-contain transition-all duration-300 ${
-                isOverDark ? "brightness-100 invert" : "brightness-0"
+                isOverDark ? "" : "brightness-0"
               }`}
             />
           </div>

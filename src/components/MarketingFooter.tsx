@@ -28,9 +28,9 @@ export function MarketingFooter() {
                   className="h-6 sm:h-6.5 w-auto object-contain"
                 />
                 <img
-                  src="/xtreme-cardz-text.png"
+                  src="/xtreme-cardz-text-white.png"
                   alt="Xtreme Cardz Text"
-                  className="h-3 sm:h-3.5 w-auto object-contain brightness-100 invert"
+                  className="h-3 sm:h-3.5 w-auto object-contain"
                 />
               </div>
               <span className="text-white/30 font-light text-base">|</span>

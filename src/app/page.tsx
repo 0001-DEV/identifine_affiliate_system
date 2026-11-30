@@ -756,52 +756,22 @@ export default function HomePage() {
         </section>
 
         {/* =========================================================================
-            4. YOUR EARNINGS AT A GLANCE
+            4. READY TO START EARNING (CTA BANNER)
            ========================================================================= */}
-        <section id="earnings" className="py-24 sm:py-32 bg-[#F8F9FA] text-neutral-900 border-b border-neutral-300/60">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="rounded-3xl border border-neutral-300/80 bg-white p-10 sm:p-16 shadow-xl grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-              <div className="relative flex items-center justify-center">
-                <img
-                  src="/images/products/earnings-bar-chart.png"
-                  alt="7.5% Commission Chart"
-                  className="max-h-[280px] w-auto object-contain drop-shadow-2xl"
-                />
-              </div>
-
-              <div className="space-y-6">
-                <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-normal text-black tracking-tight leading-[1.05]">
-                  Your Earnings at a Glance
-                </h2>
-                <p className="text-base sm:text-lg text-neutral-600 leading-relaxed font-normal">
-                  Earn 7.5% commission on qualifying sales, with a minimum withdrawal of ₦50,000 paid instantly via Paystack.
-                </p>
-                <div className="pt-2">
-                  <Link
-                    href="/pricing"
-                    style={{ backgroundColor: "#000000", color: "#FFFFFF" }}
-                    className="inline-flex items-center gap-2 rounded-xl bg-black hover:bg-neutral-800 text-white px-8 py-4 text-sm font-extrabold transition shadow-md hover:scale-[1.02]"
-                  >
-                    <span>View Detailed Breakdown</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================================
-            5. READY TO START EARNING (CTA BANNER)
-           ========================================================================= */}
-        <section data-dark="true" className="bg-[#17171A] py-20 px-4 sm:px-6">
+        <section id="earnings" className="bg-[#F8F9FA] py-20 px-4 sm:px-6 border-b border-neutral-200">
           <div className="mx-auto max-w-6xl">
-            <div className="rounded-3xl bg-neutral-900 border border-white/10 p-8 sm:p-12 flex flex-col sm:flex-row items-center justify-between gap-8 shadow-2xl">
-              <div className="space-y-3 text-white">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-normal text-white tracking-tight leading-[1.05]">
+            <div className="rounded-3xl bg-white border border-neutral-200/90 p-8 sm:p-12 flex flex-col sm:flex-row items-center justify-between gap-8 shadow-xl">
+              <div className="space-y-3">
+                <h2
+                  style={{ color: "#000000" }}
+                  className="text-3xl sm:text-4xl md:text-5xl font-normal text-black tracking-tight leading-[1.05]"
+                >
                   Ready to Start Earning?
                 </h2>
-                <p className="text-sm sm:text-base text-white/90 font-normal">
+                <p
+                  style={{ color: "#4B5563" }}
+                  className="text-sm sm:text-base text-neutral-600 font-normal"
+                >
                   Join the Identifine &amp; Xtreme Cardz Affiliate Programme today!
                 </p>
               </div>
@@ -809,7 +779,7 @@ export default function HomePage() {
               <Link
                 href="/portal?tab=register"
                 style={{ backgroundColor: "#000000", color: "#FFFFFF" }}
-                className="shrink-0 inline-flex items-center gap-2 rounded-full bg-black hover:bg-neutral-800 text-white border border-white/20 px-9 py-4 text-sm font-bold shadow-xl transition hover:scale-105"
+                className="shrink-0 inline-flex items-center gap-2 rounded-full bg-black hover:bg-neutral-800 text-white border border-neutral-800 px-9 py-4 text-sm font-bold shadow-xl transition hover:scale-105"
               >
                 <span>Become an Affiliate</span>
                 <ArrowRight className="w-4 h-4" />

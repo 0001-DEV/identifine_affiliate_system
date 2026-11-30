@@ -735,7 +735,7 @@ export default function HomePage() {
                 { step: "1", title: "Register", desc: "Create your free affiliate account in seconds" },
                 { step: "2", title: "Get Your Link", desc: "Receive unique tracking link & custom promo code" },
                 { step: "3", title: "Refer Business", desc: "Share with companies, executives & contacts" },
-                { step: "4", title: "Earn Commission", desc: "Earn 7.5% flat cash on every card purchase" },
+                { step: "4", title: "Earn Commission", desc: "Earn lucrative cash commissions on every product purchase" },
                 { step: "5", title: "Withdraw", desc: "Instant automated Paystack bank transfers" },
               ].map((item, idx) => (
                 <div

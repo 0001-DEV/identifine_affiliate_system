@@ -28,11 +28,11 @@ export function MarketingFooter() {
               />
             </Link>
             <p style={{ color: "#FFFFFF" }} className="!text-white text-xs leading-relaxed max-w-sm">
-              The premier luxury smart card and digital identity affiliate network in Nigeria. An initiative powered by Identifine, Xtreme Cardz, and Xtreme Cr8tivity (CR8), connecting enterprise brands, VIP venues, and affiliates with instant Paystack commission payouts.
+              The premier luxury smart card and digital identity affiliate network in Nigeria. An initiative powered by Identifine, Xtreme Cardz, and Xtreme Cr8tivity (CR8), connecting enterprise brands, VIP venues, and affiliates with automated instant commission payouts.
             </p>
             <div className="flex items-center gap-2 pt-2">
               <span style={{ color: "#FFFFFF" }} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] !text-white font-medium">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Paystack Instant Settlement
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Instant Direct Settlement
               </span>
               <span style={{ color: "#FFFFFF" }} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] !text-white font-medium">
                 <Lock className="w-3.5 h-3.5 text-amber-400" /> 256-Bit SSL
@@ -63,7 +63,7 @@ export function MarketingFooter() {
               </li>
               <li>
                 <Link href="/pricing" style={{ color: "#FFFFFF" }} className="!text-white hover:text-amber-400 transition">
-                  7.5% Earnings
+                  Commission Earnings
                 </Link>
               </li>
               <li>

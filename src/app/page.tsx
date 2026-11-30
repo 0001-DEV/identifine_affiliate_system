@@ -100,27 +100,27 @@ export default function HomePage() {
     };
   }, []);
 
-  // 4 Focused Partner Establishment Cards
+  // 4 Focused Partner Establishment Cards (Black American Executives & Creative Innovators)
   const partnerShowcase = [
     {
       id: "office-colleagues",
       role: "Corporate Offices & Coworkers",
-      image: "/images/partners/office-colleagues-chatting.jpg",
+      image: "/images/partners/black-corporate-executives.jpg",
     },
     {
       id: "executive-boardroom",
       role: "Executive Boardrooms & C-Suite",
-      image: "/images/partners/executive-boardroom-meeting.jpg",
+      image: "/images/partners/black-csuite-boardroom.jpg",
     },
     {
       id: "creative-agency",
       role: "Creative Agencies & Studios",
-      image: "/images/partners/creative-agency-studio.jpg",
+      image: "/images/partners/black-creative-agency.jpg",
     },
     {
       id: "tech-startups",
       role: "Tech Startups & Teams",
-      image: "/images/partners/tech-startup-team.jpg",
+      image: "/images/partners/black-tech-startup.jpg",
     },
   ];
 

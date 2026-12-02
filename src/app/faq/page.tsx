@@ -60,14 +60,14 @@ export default function FAQPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col selection:bg-[#F59E0B] selection:text-black transition-colors duration-200">
+    <div style={{ backgroundColor: "#000000" }} className="min-h-screen text-white flex flex-col selection:bg-[#F59E0B] selection:text-black transition-colors duration-200">
       <MarketingNav />
 
       <main className="flex-1">
         {/* =========================================================================
             1. HERO: FREQUENTLY ASKED QUESTIONS (EXACT MATCH TO MOCKUP)
            ========================================================================= */}
-        <section className="py-16 md:py-20 border-b border-white/10 bg-black relative overflow-hidden">
+        <section style={{ backgroundColor: "#000000" }} className="py-16 md:py-20 border-b border-white/10 relative overflow-hidden">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
               {/* Left Title */}
@@ -75,7 +75,7 @@ export default function FAQPage() {
                 <h1 className="text-4xl sm:text-6xl md:text-7xl font-normal text-white tracking-tight leading-[1.05]">
                   Frequently Asked Questions
                 </h1>
-                <p className="text-sm sm:text-base text-neutral-300 font-medium">
+                <p className="text-sm sm:text-base text-white font-medium">
                   Get answers to common questions about the Identifine Affiliate Programme.
                 </p>
               </div>
@@ -95,7 +95,10 @@ export default function FAQPage() {
         {/* =========================================================================
             2. 8 ACCORDION QUESTIONS (WHITE CLEAN SECTION FROM MOCKUP)
            ========================================================================= */}
-        <section className="py-16 md:py-24 bg-white text-neutral-900 border-b border-neutral-200">
+        <section
+          style={{ backgroundColor: "#FFFFFF", color: "#000000" }}
+          className="py-16 md:py-24 bg-white text-black border-b border-neutral-200"
+        >
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="divide-y divide-neutral-200 border-y border-neutral-200">
               {faqItems.map((item, idx) => {
@@ -104,15 +107,18 @@ export default function FAQPage() {
                   <div key={idx} className="py-4">
                     <button
                       onClick={() => toggleItem(idx)}
-                      className="w-full flex items-center justify-between text-left py-2 gap-4 text-sm sm:text-base font-bold text-neutral-900 hover:text-[#D97706] transition"
+                      className="w-full flex items-center justify-between text-left py-2 gap-4 text-sm sm:text-base font-bold text-black hover:text-[#D97706] transition"
                     >
-                      <span>{item.q}</span>
+                      <span style={{ color: "#000000" }}>{item.q}</span>
                       <span className="text-[#D97706] shrink-0 h-6 w-6 rounded-full border border-neutral-200 flex items-center justify-center">
                         {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                       </span>
                     </button>
                     {isOpen && (
-                      <div className="pt-2 pb-3 text-xs sm:text-sm text-neutral-600 leading-relaxed animate-[slideUpFade_0.3s_ease-out]">
+                      <div
+                        style={{ color: "#000000" }}
+                        className="pt-2 pb-3 text-xs sm:text-sm text-black leading-relaxed animate-[slideUpFade_0.3s_ease-out]"
+                      >
                         {item.a}
                       </div>
                     )}
@@ -122,7 +128,7 @@ export default function FAQPage() {
             </div>
 
             {/* Bottom Support Callout Card */}
-            <div className="mt-14 rounded-2xl bg-neutral-950 text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+            <div className="mt-14 rounded-2xl bg-black text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
               <div className="flex items-center gap-4 text-left">
                 <div className="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 text-[#F59E0B]">
                   <MessageSquare className="w-6 h-6" />
@@ -131,7 +137,7 @@ export default function FAQPage() {
                   <h3 className="text-base sm:text-lg font-bold text-white">
                     Still have questions?
                   </h3>
-                  <p className="text-xs sm:text-sm text-neutral-400">
+                  <p className="text-xs sm:text-sm text-white">
                     Contact our support team for assistance.
                   </p>
                 </div>

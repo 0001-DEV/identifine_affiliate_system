@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   FileText,
@@ -25,6 +26,7 @@ import {
   Ban,
   Save,
   Eye,
+  LogOut,
 } from "lucide-react";
 
 type AdminSection =
@@ -36,13 +38,23 @@ type AdminSection =
 
 const lightCard3D: React.CSSProperties = {
   background: "linear-gradient(155deg, #F9FAFC 0%, #E9ECF2 100%)",
-  border: "1.5px solid rgba(255, 255, 255, 0.94)",
+  border: "1.5px solid rgba(75, 85, 99, 0.32)",
   boxShadow:
     "0 14px 28px -10px rgba(15, 23, 42, 0.14), -6px -6px 16px rgba(255, 255, 255, 0.92), inset 0 2px 3px rgba(255, 255, 255, 0.95)",
 };
 
 export default function AdminPortalPage() {
+  const router = useRouter();
   const [data, setData] = useState<any>(null);
+
+  const handleSignOut = () => {
+    localStorage.removeItem("xtrem_user_id");
+    localStorage.removeItem("xtrem_user_name");
+    localStorage.removeItem("xtrem_user_role");
+    localStorage.removeItem("xtrem_user_code");
+    window.dispatchEvent(new Event("xtrem-auth-change"));
+    router.replace("/login");
+  };
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<AdminSection>("OVERVIEW");
   const [searchQuery, setSearchQuery] = useState("");
@@ -461,7 +473,7 @@ export default function AdminPortalPage() {
           <button
             onClick={() => setBannerMsg("")}
             aria-label="Dismiss notification"
-            className="btn-3d-pearl h-7 w-7 shrink-0 rounded-full flex items-center justify-center cursor-pointer"
+            className="btn-3d-obsidian h-7 w-7 shrink-0 rounded-full flex items-center justify-center cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -472,11 +484,11 @@ export default function AdminPortalPage() {
           OUTER SCULPTED 3D LIGHT-GRAY CONSOLE FRAME (DARK SIDEBAR + LIGHT-GRAY STAGE)
          ===================================================================== */}
       <div
-        className="rounded-[26px] sm:rounded-[38px] p-3 sm:p-5"
+        className="w-full max-w-full overflow-x-clip rounded-[22px] sm:rounded-[38px] p-2.5 sm:p-5"
         style={{
           background:
             "linear-gradient(145deg, #F2F4F8 0%, #E5E8EF 52%, #DADEE7 100%)",
-          border: "2px solid rgba(255, 255, 255, 0.92)",
+          border: "1.5px solid rgba(75, 85, 99, 0.28)",
           boxShadow:
             "0 28px 70px -18px rgba(15, 23, 42, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.95)",
         }}
@@ -574,6 +586,20 @@ export default function AdminPortalPage() {
                 })}
               </nav>
             </div>
+
+            {/* Bottom Sidebar Sign Out Button */}
+            <div className="pt-4 border-t border-white/10">
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="btn-3d-obsidian w-full flex items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-xs font-extrabold cursor-pointer"
+              >
+                <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-xl">
+                  <LogOut className="w-3.5 h-3.5" />
+                </span>
+                <span>Sign Out</span>
+              </button>
+            </div>
           </aside>
 
           {/* =================================================================
@@ -609,11 +635,11 @@ export default function AdminPortalPage() {
                     )
                   }
                   title="Notifications"
-                  className="btn-3d-pearl relative flex h-10 w-10 items-center justify-center rounded-2xl cursor-pointer"
+                  className="btn-3d-obsidian relative flex h-10 w-10 items-center justify-center rounded-2xl cursor-pointer"
                 >
                   <Bell className="w-4 h-4" />
                   {pendingWithdrawalsCount + unbilledCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neutral-900 px-1 font-mono text-[9px] font-black text-white">
+                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F59E0B] px-1 font-mono text-[9px] font-black text-black">
                       {pendingWithdrawalsCount + unbilledCount}
                     </span>
                   )}
@@ -623,7 +649,7 @@ export default function AdminPortalPage() {
                   type="button"
                   onClick={() => setActiveTab("SETTINGS")}
                   title="Platform Settings"
-                  className="btn-3d-pearl flex h-10 w-10 items-center justify-center rounded-2xl cursor-pointer"
+                  className="btn-3d-obsidian flex h-10 w-10 items-center justify-center rounded-2xl cursor-pointer"
                 >
                   <Settings className="w-4 h-4" />
                 </button>
@@ -664,11 +690,11 @@ export default function AdminPortalPage() {
                     )
                   }
                   title="Pending actions"
-                  className="hidden lg:flex btn-3d-pearl relative h-10 w-10 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
+                  className="hidden lg:flex btn-3d-obsidian relative h-10 w-10 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
                 >
                   <Bell className="w-4 h-4" />
                   {pendingWithdrawalsCount + unbilledCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neutral-900 px-1 font-mono text-[9px] font-black text-white">
+                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F59E0B] px-1 font-mono text-[9px] font-black text-black">
                       {pendingWithdrawalsCount + unbilledCount}
                     </span>
                   )}
@@ -678,7 +704,7 @@ export default function AdminPortalPage() {
                   type="button"
                   onClick={() => setActiveTab("SETTINGS")}
                   title="Platform Settings"
-                  className="hidden lg:flex btn-3d-pearl h-10 w-10 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
+                  className="hidden lg:flex btn-3d-obsidian h-10 w-10 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
                 >
                   <ShieldCheck className="w-4 h-4" />
                 </button>
@@ -808,16 +834,16 @@ export default function AdminPortalPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab("REFERRALS")}
-                      className="btn-3d-pearl inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] font-extrabold cursor-pointer"
+                      className="btn-3d-obsidian inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] font-extrabold cursor-pointer"
                     >
-                      <span className="icon-3d-orb-light flex h-5 w-5 items-center justify-center rounded-full">
+                      <span className="icon-3d-orb-dark flex h-5 w-5 items-center justify-center rounded-full">
                         <Eye className="w-3 h-3" />
                       </span>
                       <span>See All</span>
                     </button>
                   </div>
 
-                  <div className="divide-y divide-neutral-300/70">
+                  <div className="divide-y divide-neutral-500/45">
                     {filteredReferrals.slice(0, 5).map((ref: any) => {
                       const isPaid = ref.status === "PAID_CUSTOMER";
                       return (
@@ -891,7 +917,7 @@ export default function AdminPortalPage() {
             {activeTab === "REFERRALS" && (
               <div
                 style={lightCard3D}
-                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 divide-y divide-neutral-300/70"
+                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 divide-y divide-neutral-500/45"
               >
                 {filteredReferrals.length === 0 ? (
                   <div className="py-12 text-center text-xs text-neutral-500">
@@ -1002,9 +1028,9 @@ export default function AdminPortalPage() {
                           {!ref.invoiceNumber && (
                             <button
                               onClick={() => openInvoiceGenerator(ref)}
-                              className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-extrabold cursor-pointer"
+                              className="btn-3d-obsidian inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-extrabold cursor-pointer"
                             >
-                              <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                              <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
                                 <FileText className="w-3.5 h-3.5" />
                               </span>
                               <span>Create Invoice</span>
@@ -1015,9 +1041,9 @@ export default function AdminPortalPage() {
                             <>
                               <Link
                                 href={`/invoice/${ref.invoiceNumber}`}
-                                className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold"
+                                className="btn-3d-obsidian inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold"
                               >
-                                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                                <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
                                   <ArrowUpRight className="w-3.5 h-3.5" />
                                 </span>
                                 <span>Open Invoice</span>
@@ -1025,11 +1051,11 @@ export default function AdminPortalPage() {
 
                               <button
                                 onClick={() => copyWhatsAppInvoiceMessage(ref)}
-                                className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold cursor-pointer"
+                                className="btn-3d-obsidian inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold cursor-pointer"
                               >
-                                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                                <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
                                   {copiedId === ref.id ? (
-                                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                    <Check className="w-3.5 h-3.5 text-emerald-400" />
                                   ) : (
                                     <Copy className="w-3.5 h-3.5" />
                                   )}
@@ -1095,7 +1121,7 @@ export default function AdminPortalPage() {
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-neutral-300/70">
+                  <div className="divide-y divide-neutral-500/45">
                     {filteredWithdrawals.map((w: any) => (
                       <div key={w.id} className="py-4 space-y-3">
                         <div className="flex items-start justify-between gap-3">
@@ -1132,11 +1158,11 @@ export default function AdminPortalPage() {
                               setCopiedId(`acc_${w.id}`);
                               setTimeout(() => setCopiedId(""), 2500);
                             }}
-                            className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 font-mono text-xs font-extrabold cursor-pointer"
+                            className="btn-3d-obsidian inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 font-mono text-xs font-extrabold cursor-pointer"
                           >
-                            <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                            <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
                               {copiedId === `acc_${w.id}` ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
@@ -1158,10 +1184,10 @@ export default function AdminPortalPage() {
                                   )
                                 }
                                 disabled={submitting}
-                                className="btn-3d-emerald inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-black cursor-pointer"
+                                className="btn-3d-obsidian inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-extrabold cursor-pointer"
                               >
-                                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                                <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                                 </span>
                                 <span>Confirm Transferred</span>
                               </button>
@@ -1170,10 +1196,10 @@ export default function AdminPortalPage() {
                                   handleProcessWithdrawal(w.id, "REJECTED")
                                 }
                                 disabled={submitting}
-                                className="btn-3d-pearl inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-bold cursor-pointer"
+                                className="btn-3d-obsidian inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-bold cursor-pointer"
                               >
-                                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
-                                  <Ban className="w-3.5 h-3.5 text-red-600" />
+                                <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
+                                  <Ban className="w-3.5 h-3.5 text-red-400" />
                                 </span>
                                 <span>Reject</span>
                               </button>
@@ -1205,7 +1231,7 @@ export default function AdminPortalPage() {
             {activeTab === "AFFILIATES" && (
               <div
                 style={lightCard3D}
-                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 divide-y divide-neutral-300/70"
+                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 divide-y divide-neutral-500/45"
               >
                 {filteredAffiliates.length === 0 ? (
                   <div className="py-12 text-center text-xs text-neutral-500">
@@ -1494,7 +1520,7 @@ export default function AdminPortalPage() {
               <button
                 onClick={() => setInvoiceTarget(null)}
                 aria-label="Close modal"
-                className="btn-3d-pearl flex h-9 w-9 shrink-0 items-center justify-center rounded-full cursor-pointer"
+                className="btn-3d-obsidian flex h-9 w-9 shrink-0 items-center justify-center rounded-full cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1700,10 +1726,10 @@ export default function AdminPortalPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-3d-emerald w-full inline-flex items-center justify-center gap-2.5 rounded-full py-3 px-5 text-xs font-black cursor-pointer"
+                className="btn-3d-obsidian w-full inline-flex items-center justify-center gap-2.5 rounded-full py-3 px-5 text-xs font-extrabold cursor-pointer"
               >
-                <span className="icon-3d-orb-light flex h-7 w-7 items-center justify-center rounded-full">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-full">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                 </span>
                 <span>
                   {submitting

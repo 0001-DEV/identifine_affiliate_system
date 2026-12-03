@@ -49,45 +49,45 @@ footer {
    TACTILE 3D ICON BUTTON SYSTEM FOR AFFILIATE MOBILE & DESKTOP APP
    ========================================================================== */
 .btn-3d-pearl {
-  background: linear-gradient(180deg, #F8F9FB 0%, #E4E7EE 58%, #CFD4DF 100%) !important;
+  background: linear-gradient(180deg, #F8F9FB 0%, #E5E7EB 58%, #D1D5DB 100%) !important;
   color: #111827 !important;
-  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border: 1.5px solid #6B7280 !important;
   box-shadow:
-    0 8px 18px -4px rgba(0, 0, 0, 0.45),
-    0 3px 0 #9CA3AF,
+    0 6px 14px -4px rgba(17, 24, 39, 0.25),
+    0 3px 0 #4B5563,
     inset 0 2px 2px rgba(255, 255, 255, 0.95) !important;
   transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
 }
 .btn-3d-pearl:hover:not(:disabled) {
-  filter: brightness(1.04);
+  filter: brightness(1.03);
 }
 .btn-3d-pearl:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow:
-    0 3px 8px -2px rgba(0, 0, 0, 0.42),
-    0 1px 0 #9CA3AF,
+    0 3px 8px -2px rgba(17, 24, 39, 0.25),
+    0 1px 0 #4B5563,
     inset 0 1px 2px rgba(255, 255, 255, 0.85) !important;
 }
 
 .btn-3d-obsidian {
-  background: linear-gradient(180deg, #2D3240 0%, #20242F 58%, #161922 100%) !important;
-  color: #F3F4F6 !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: linear-gradient(180deg, #4B5563 0%, #374151 58%, #1F2937 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(156, 163, 175, 0.35) !important;
   box-shadow:
-    0 8px 18px -4px rgba(0, 0, 0, 0.6),
-    0 3px 0 #0B0D12,
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.18) !important;
+    0 8px 18px -4px rgba(17, 24, 39, 0.45),
+    0 3px 0 #111827,
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.22) !important;
   transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
 }
 .btn-3d-obsidian:hover:not(:disabled) {
-  filter: brightness(1.1);
+  filter: brightness(1.08);
 }
 .btn-3d-obsidian:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow:
-    0 3px 8px -2px rgba(0, 0, 0, 0.55),
-    0 1px 0 #0B0D12,
-    inset 0 1px 1px rgba(255, 255, 255, 0.14) !important;
+    0 3px 8px -2px rgba(17, 24, 39, 0.4),
+    0 1px 0 #111827,
+    inset 0 1px 1px rgba(255, 255, 255, 0.16) !important;
 }
 
 .btn-3d-emerald {

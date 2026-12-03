@@ -239,24 +239,26 @@ export function NeumorphicAuthScreen({
           "0 14px 26px -8px rgba(0, 0, 0, 0.12), -6px -6px 16px rgba(255, 255, 255, 0.96)",
       };
 
-  // Sculpted 3D Light-Gray CTA Pill Style
+  // Sculpted 3D Dark-Gray CTA Pill Style
   const ctaPillStyle: React.CSSProperties = darkSurface
     ? {
-        background: "linear-gradient(95deg, #E5E7EB 0%, #D1D5DB 55%, #BFC4CC 100%)",
+        background:
+          "linear-gradient(95deg, #4B5563 0%, #374151 55%, #1F2937 100%)",
         boxShadow:
-          "0 16px 32px -8px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.85)",
+          "0 14px 28px -8px rgba(0, 0, 0, 0.75), 0 3px 0 #111827, inset 0 2px 2px rgba(255, 255, 255, 0.22)",
       }
     : {
-        background: "linear-gradient(95deg, #E5E7EB 0%, #D4D7DD 55%, #C5C9D1 100%)",
+        background:
+          "linear-gradient(95deg, #4B5563 0%, #374151 55%, #1F2937 100%)",
         boxShadow:
-          "0 16px 32px -8px rgba(107, 114, 128, 0.38), -4px -4px 14px rgba(255, 255, 255, 0.9), inset 0 2px 3px rgba(255, 255, 255, 0.9)",
+          "0 14px 28px -8px rgba(31, 41, 55, 0.48), 0 3px 0 #111827, inset 0 2px 2px rgba(255, 255, 255, 0.24)",
       };
 
   return (
     <div
       className={`neumorphic-auth ${
         darkSurface ? "neumorphic-auth-dark" : "neumorphic-auth-light"
-      } relative min-h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center px-5 py-10 sm:py-14 select-none transition-colors duration-500`}
+      } relative min-h-[100dvh] w-full max-w-full overflow-x-clip overflow-y-auto flex flex-col items-center justify-between sm:justify-center px-4 sm:px-6 pt-4 pb-8 sm:py-12 select-none transition-colors duration-500`}
       style={{
         background: darkSurface
           ? "linear-gradient(155deg, #131417 0%, #191B1F 52%, #111215 100%)"
@@ -266,10 +268,9 @@ export function NeumorphicAuthScreen({
       {/* =====================================================================
           SCULPTED 3D LIGHT-GRAY DECORATIVE SPHERES & RINGS
          ===================================================================== */}
-      {/* 1. Top-Left Large Sculpted Concentric Light-Gray Rim Disc */}
+      {/* 1. Top-Left Large Sculpted Concentric Light-Gray Rim Disc with Identifine "i" Emblem */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -left-28 sm:-top-32 sm:-left-28 h-64 w-64 sm:h-80 sm:w-80 rounded-full"
+        className="pointer-events-none absolute -top-24 -left-24 sm:-top-28 sm:-left-24 h-64 w-64 sm:h-80 sm:w-80 rounded-full z-10"
         style={{
           background: darkSurface
             ? "linear-gradient(145deg, #2E3138 0%, #1D1F24 65%, #3F434C 100%)"
@@ -277,11 +278,11 @@ export function NeumorphicAuthScreen({
           boxShadow: darkSurface
             ? "0 28px 60px rgba(0, 0, 0, 0.5)"
             : "0 28px 60px rgba(107, 114, 128, 0.22)",
-          padding: "22px",
+          padding: "20px",
         }}
       >
         <div
-          className="h-full w-full rounded-full"
+          className="relative h-full w-full rounded-full flex items-end justify-end pb-8 pr-10 sm:pb-11 sm:pr-14"
           style={{
             background: darkSurface
               ? "linear-gradient(145deg, #1C1E22 0%, #141518 100%)"
@@ -293,7 +294,13 @@ export function NeumorphicAuthScreen({
               ? "inset 0 8px 20px rgba(255, 255, 255, 0.04)"
               : "0 12px 28px rgba(107, 114, 128, 0.22), inset 0 4px 12px rgba(255, 255, 255, 0.95)",
           }}
-        />
+        >
+          <img
+            src="/identifine-icon.png"
+            alt="Identifine"
+            className="h-11 sm:h-16 w-auto object-contain drop-shadow-md"
+          />
+        </div>
       </div>
 
       {/* 2. Right-Middle Floating 3D Soft Light-Gray Sphere */}
@@ -371,70 +378,43 @@ export function NeumorphicAuthScreen({
       </div>
 
       {/* =====================================================================
-          TOP BAR: BACK BUTTON (LEFT) & NEUMORPHIC MOON SQUIRCLE (TOP RIGHT)
+          TOP BAR: IN-FLOW ON MOBILE (ZERO OVERLAP), FLOATING ON DESKTOP
          ===================================================================== */}
-      <Link
-        href="/"
-        aria-label="Back to home"
-        style={squircleTileStyle}
-        className={`fixed top-5 left-5 sm:top-7 sm:left-7 z-30 h-11 w-11 rounded-2xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95 ${
-          darkSurface ? "text-neutral-200" : "text-neutral-800"
-        }`}
-      >
-        <ArrowLeft className="w-4 h-4 stroke-[2.3]" />
-      </Link>
+      <div className="relative sm:fixed sm:top-6 sm:inset-x-6 z-30 w-full max-w-[400px] sm:max-w-none flex items-center justify-between mb-4 sm:mb-0">
+        <Link
+          href="/"
+          aria-label="Back to home"
+          style={squircleTileStyle}
+          className={`h-10 w-10 sm:h-11 sm:w-11 rounded-2xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95 ${
+            darkSurface ? "text-neutral-200" : "text-neutral-800"
+          }`}
+        >
+          <ArrowLeft className="w-4 h-4 stroke-[2.3]" />
+        </Link>
 
-      <button
-        type="button"
-        onClick={() => setDarkSurface(!darkSurface)}
-        aria-label="Toggle surface theme"
-        style={squircleTileStyle}
-        className={`fixed top-5 right-5 sm:top-7 sm:right-7 z-30 h-11 w-11 sm:h-12 sm:w-12 rounded-2xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
-          darkSurface ? "text-neutral-200" : "text-neutral-800"
-        }`}
-      >
-        {darkSurface ? (
-          <Sun className="w-5 h-5 fill-current" />
-        ) : (
-          <Moon className="w-5 h-5 fill-current" />
-        )}
-      </button>
+        <button
+          type="button"
+          onClick={() => setDarkSurface(!darkSurface)}
+          aria-label="Toggle surface theme"
+          style={squircleTileStyle}
+          className={`h-10 w-10 sm:h-12 sm:w-12 rounded-2xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
+            darkSurface ? "text-neutral-200" : "text-neutral-800"
+          }`}
+        >
+          {darkSurface ? (
+            <Sun className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+          ) : (
+            <Moon className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+          )}
+        </button>
+      </div>
 
       {/* =====================================================================
           MAIN CENTER COLUMN
          ===================================================================== */}
-      <div className="relative z-20 w-full max-w-[390px] flex flex-col items-center">
-        {/* 1. 3D NEUMORPHIC SQUIRCLE WITH OFFICIAL IDENTIFINE LOGO */}
-        <Link
-          href="/"
-          className="group relative flex h-28 w-56 sm:h-32 sm:w-64 items-center justify-center rounded-[34px] px-7 transition-transform duration-300 hover:scale-[1.02]"
-          style={
-            darkSurface
-              ? {
-                  background:
-                    "linear-gradient(145deg, #25272D 0%, #191B1F 100%)",
-                  border: "2px solid rgba(255, 255, 255, 0.14)",
-                  boxShadow:
-                    "0 24px 48px -12px rgba(0, 0, 0, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.08)",
-                }
-              : {
-                  background:
-                    "linear-gradient(145deg, #FFFFFF 0%, #ECEEF2 100%)",
-                  border: "2.5px solid rgba(255, 255, 255, 0.98)",
-                  boxShadow:
-                    "0 24px 48px -12px rgba(0, 0, 0, 0.14), -10px -10px 26px rgba(255, 255, 255, 0.96), inset 0 2px 6px rgba(255, 255, 255, 0.92)",
-                }
-          }
-        >
-          <img
-            src={darkSurface ? "/identifine_logo.webp" : "/identifine_logo_dark.webp"}
-            alt="Identifine"
-            className="h-10 sm:h-11 w-auto object-contain drop-shadow-sm"
-          />
-        </Link>
-
-        {/* 2. HEADLINE & SPACED SUBTITLE */}
-        <div className="mt-6 sm:mt-7 text-center">
+      <div className="relative z-20 w-full max-w-[390px] flex flex-col items-center my-auto">
+        {/* HEADLINE & SPACED SUBTITLE */}
+        <div className="mt-2 sm:mt-4 text-center">
           <h1
             className={`text-[30px] sm:text-[34px] font-extrabold tracking-tight leading-tight ${
               darkSurface ? "text-white" : "text-neutral-900"
@@ -576,11 +556,11 @@ export function NeumorphicAuthScreen({
                 type="submit"
                 disabled={loading}
                 style={ctaPillStyle}
-                className="relative mt-2 flex h-14 sm:h-[58px] w-full items-center justify-center rounded-full border border-white/80 px-6 text-base font-bold text-neutral-900 transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="relative mt-2 flex h-13 sm:h-[58px] w-full items-center justify-center rounded-full border border-neutral-500/40 px-6 text-base font-bold text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <span>{loading ? "Connecting..." : "Apply & Chat"}</span>
-                <span className="absolute right-2.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/60 shadow-inner">
-                  <ArrowRight className="w-4 h-4 text-neutral-900 stroke-[2.5]" />
+                <span className="absolute right-2.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/15 shadow-inner">
+                  <ArrowRight className="w-4 h-4 text-white stroke-[2.5]" />
                 </span>
               </button>
             </form>
@@ -729,18 +709,18 @@ export function NeumorphicAuthScreen({
                     rememberMe
                       ? {
                           background:
-                            "linear-gradient(145deg, #D4D7DD 0%, #B8BCC5 100%)",
-                          border: "1px solid rgba(255,255,255,0.8)",
-                          boxShadow: "0 3px 8px rgba(0, 0, 0, 0.14)",
+                            "linear-gradient(145deg, #4B5563 0%, #1F2937 100%)",
+                          border: "1px solid rgba(255,255,255,0.25)",
+                          boxShadow: "0 3px 8px rgba(0, 0, 0, 0.28)",
                         }
                       : {
                           background: darkSurface ? "#222429" : "#ECEEF2",
-                          border: "1.5px solid rgba(156, 163, 175, 0.55)",
+                          border: "1.5px solid #4B5563",
                         }
                   }
                 >
                   {rememberMe && (
-                    <Check className="w-3.5 h-3.5 text-neutral-900 stroke-[3]" />
+                    <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
                   )}
                 </span>
                 <span
@@ -757,7 +737,7 @@ export function NeumorphicAuthScreen({
                   type="button"
                   onClick={handleForgotPassword}
                   className={`text-xs sm:text-[13px] font-bold hover:underline cursor-pointer ${
-                    darkSurface ? "text-neutral-300" : "text-neutral-600"
+                    darkSurface ? "text-neutral-300" : "text-neutral-700"
                   }`}
                 >
                   Forgot Password?
@@ -767,7 +747,7 @@ export function NeumorphicAuthScreen({
                   type="button"
                   onClick={() => switchMode("REFEREE")}
                   className={`text-xs sm:text-[13px] font-bold hover:underline cursor-pointer ${
-                    darkSurface ? "text-neutral-300" : "text-neutral-600"
+                    darkSurface ? "text-neutral-300" : "text-neutral-700"
                   }`}
                 >
                   Have a Code?
@@ -775,13 +755,13 @@ export function NeumorphicAuthScreen({
               )}
             </div>
 
-            {/* 4. SCULPTED 3D LIGHT-GRAY PILL CTA BUTTON WITH RIGHT CIRCLE ARROW */}
+            {/* 4. SCULPTED 3D DARK-GRAY PILL CTA BUTTON WITH RIGHT CIRCLE ARROW */}
             <div className="pt-1.5">
               <button
                 type="submit"
                 disabled={loading}
                 style={ctaPillStyle}
-                className="relative flex h-14 sm:h-[60px] w-full items-center justify-center rounded-full border border-white/85 px-6 text-base sm:text-[17px] font-bold tracking-wide text-neutral-900 transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="relative flex h-13 sm:h-[60px] w-full items-center justify-center rounded-full border border-neutral-500/40 px-6 text-base sm:text-[17px] font-bold tracking-wide text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <span>
                   {loading
@@ -792,8 +772,8 @@ export function NeumorphicAuthScreen({
                     ? "Login"
                     : "Sign Up"}
                 </span>
-                <span className="absolute right-2.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/65 shadow-inner">
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-neutral-900 stroke-[2.4]" />
+                <span className="absolute right-2.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/15 shadow-inner">
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-white stroke-[2.4]" />
                 </span>
               </button>
             </div>
@@ -801,31 +781,23 @@ export function NeumorphicAuthScreen({
         )}
 
         {/* =================================================================
-            5. "OR CONTINUE WITH" DIVIDER + 3 NEUMORPHIC SQUIRCLE TILES
+            5. "OR CONTINUE WITH" DARK-GRAY DIVIDER + FULL-COLOR SOCIAL SQUIRCLES
            ================================================================= */}
-        <div className="mt-7 w-full flex items-center gap-3 px-2">
-          <div
-            className={`h-px flex-1 ${
-              darkSurface ? "bg-neutral-700" : "bg-neutral-300"
-            }`}
-          />
+        <div className="mt-6 sm:mt-7 w-full flex items-center gap-3 px-2">
+          <div className="h-[1.5px] flex-1 bg-[#4B5563]" />
           <span
             className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] ${
-              darkSurface ? "text-neutral-400" : "text-neutral-500"
+              darkSurface ? "text-neutral-300" : "text-[#374151]"
             }`}
           >
             OR CONTINUE WITH
           </span>
-          <div
-            className={`h-px flex-1 ${
-              darkSurface ? "bg-neutral-700" : "bg-neutral-300"
-            }`}
-          />
+          <div className="h-[1.5px] flex-1 bg-[#4B5563]" />
         </div>
 
-        {/* 3 Raised Neumorphic Quick-Action Squircles (Neutral Light-Gray Styling) */}
-        <div className="mt-5 flex items-center justify-center gap-5">
-          {/* Google Squircle */}
+        {/* 3 Raised Neumorphic Social Squircles — Full Official Brand Colors */}
+        <div className="mt-4 sm:mt-5 flex items-center justify-center gap-4 sm:gap-5">
+          {/* Google Full-Color Squircle */}
           <button
             type="button"
             onClick={() => handleQuickSocialClick("Google")}
@@ -847,13 +819,13 @@ export function NeumorphicAuthScreen({
                 d="M12 22c2.6 0 4.8-.9 6.4-2.4l-3-2.5c-.8.6-1.9 1-3.4 1-2.6 0-4.8-1.8-5.6-4.2l-3.2 2.5C4.8 19.7 8.1 22 12 22z"
               />
               <path
-                fill="#6B7280"
+                fill="#4285F4"
                 d="M21.6 12.2c0-.7-.1-1.2-.2-1.8H12v3.9h5.5c-.3 1.3-1.1 2.4-2.1 3.1l3 2.5c1.8-1.6 3.2-4.1 3.2-7.7z"
               />
             </svg>
           </button>
 
-          {/* Partner Code Squircle (Light-Gray Badge) */}
+          {/* WhatsApp Full-Color Green Squircle (Opens Referral Code / WhatsApp) */}
           <button
             type="button"
             onClick={() => handleQuickSocialClick("REFEREE")}
@@ -862,12 +834,14 @@ export function NeumorphicAuthScreen({
             style={squircleTileStyle}
             className="h-14 w-14 sm:h-16 sm:w-16 rounded-[20px] flex items-center justify-center transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
           >
-            <div className="h-7 w-7 rounded-lg bg-neutral-300 flex items-center justify-center shadow-sm">
-              <Tag className="h-4 w-4 text-neutral-800 stroke-[2.2]" />
+            <div className="h-8 w-8 rounded-full bg-[#25D366] flex items-center justify-center shadow-sm">
+              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 fill-white">
+                <path d="M12.03 2C6.51 2 2.04 6.48 2.04 12c0 1.97.57 3.81 1.56 5.36L2 22l4.78-1.54A9.93 9.93 0 0 0 12.03 22c5.52 0 9.99-4.48 9.99-10S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.45 1.34-2.01 1.42-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38h.58c.19 0 .44-.07.69.53.25.6.86 2.1.93 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.79 1.3 1.69 2.11 1.16 1.04 2.14 1.36 2.44 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.13.08.73-.17 1.43z" />
+              </svg>
             </div>
           </button>
 
-          {/* Facebook Squircle (Neutral Slate-Gray) */}
+          {/* Facebook Full-Color Blue Squircle */}
           <button
             type="button"
             onClick={() => handleQuickSocialClick("Facebook")}
@@ -875,7 +849,7 @@ export function NeumorphicAuthScreen({
             style={squircleTileStyle}
             className="h-14 w-14 sm:h-16 sm:w-16 rounded-[20px] flex items-center justify-center transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
           >
-            <svg viewBox="0 0 24 24" className="h-7 w-7 fill-neutral-500">
+            <svg viewBox="0 0 24 24" className="h-7 w-7 fill-[#1877F2]">
               <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z" />
             </svg>
           </button>

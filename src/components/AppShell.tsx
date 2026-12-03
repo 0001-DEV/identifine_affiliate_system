@@ -101,10 +101,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={{ backgroundColor: "#E5E7EB" }}
-      className="min-h-[100dvh] bg-[#E5E7EB] text-neutral-900"
+      className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#E5E7EB] text-neutral-900"
     >
-      {/* Clean Light-Gray App Bar */}
-      <header className="sticky top-0 z-40 border-b border-neutral-300/80 bg-[#ECEEF2]/90 backdrop-blur-xl">
+      {/* Clean Light-Gray App Bar with Dark-Gray Divider Line */}
+      <header className="sticky top-0 z-40 border-b border-neutral-500/40 bg-[#ECEEF2]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5">
           <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"} className="shrink-0">
             <XtremLogo variant="dark" size="sm" showSubtitle={false} />
@@ -116,9 +116,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
             <button
               onClick={handleLogout}
-              className="btn-3d-pearl shrink-0 inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold cursor-pointer"
+              className="lg:hidden btn-3d-obsidian shrink-0 inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold cursor-pointer"
             >
-              <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+              <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
                 <LogOut className="w-3.5 h-3.5" />
               </span>
               <span>Sign Out</span>
@@ -127,7 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-2.5 sm:px-6 pt-3 pb-28 sm:pt-6 lg:pb-8">
+      <main className="mx-auto w-full max-w-6xl px-2.5 sm:px-6 pt-3 pb-24 sm:pt-6 lg:pb-8">
         {children}
       </main>
     </div>

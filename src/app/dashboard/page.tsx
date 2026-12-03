@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Copy,
@@ -25,6 +26,7 @@ import {
   Link2,
   Eye,
   Save,
+  LogOut,
 } from "lucide-react";
 
 const NIGERIAN_BANKS = [
@@ -89,13 +91,23 @@ const SHARE_KIT_ITEMS = [
 
 const lightCard3D: React.CSSProperties = {
   background: "linear-gradient(155deg, #F9FAFC 0%, #E9ECF2 100%)",
-  border: "1.5px solid rgba(255, 255, 255, 0.94)",
+  border: "1.5px solid rgba(75, 85, 99, 0.32)",
   boxShadow:
     "0 14px 28px -10px rgba(15, 23, 42, 0.14), -6px -6px 16px rgba(255, 255, 255, 0.92), inset 0 2px 3px rgba(255, 255, 255, 0.95)",
 };
 
 export default function AffiliateDashboardPage() {
+  const router = useRouter();
   const [data, setData] = useState<any>(null);
+
+  const handleSignOut = () => {
+    localStorage.removeItem("xtrem_user_id");
+    localStorage.removeItem("xtrem_user_name");
+    localStorage.removeItem("xtrem_user_role");
+    localStorage.removeItem("xtrem_user_code");
+    window.dispatchEvent(new Event("xtrem-auth-change"));
+    router.replace("/login");
+  };
   const [loading, setLoading] = useState<boolean>(true);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
   const [copiedUrl, setCopiedUrl] = useState<boolean>(false);
@@ -408,7 +420,7 @@ export default function AffiliateDashboardPage() {
           <button
             onClick={() => setFormSuccess("")}
             aria-label="Dismiss notification"
-            className="btn-3d-pearl flex h-7 w-7 shrink-0 items-center justify-center rounded-full cursor-pointer"
+            className="btn-3d-obsidian flex h-7 w-7 shrink-0 items-center justify-center rounded-full cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -419,11 +431,11 @@ export default function AffiliateDashboardPage() {
           OUTER SCULPTED 3D LIGHT-GRAY CONSOLE FRAME (DARK SIDEBAR + LIGHT-GRAY STAGE)
          ===================================================================== */}
       <div
-        className="rounded-[26px] sm:rounded-[38px] p-3 sm:p-5"
+        className="w-full max-w-full overflow-x-clip rounded-[22px] sm:rounded-[38px] p-2.5 sm:p-5"
         style={{
           background:
             "linear-gradient(145deg, #F2F4F8 0%, #E5E8EF 52%, #DADEE7 100%)",
-          border: "2px solid rgba(255, 255, 255, 0.92)",
+          border: "1.5px solid rgba(75, 85, 99, 0.28)",
           boxShadow:
             "0 28px 70px -18px rgba(15, 23, 42, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.95)",
         }}
@@ -558,12 +570,26 @@ export default function AffiliateDashboardPage() {
               <button
                 type="button"
                 onClick={shareOnWhatsApp}
-                className="btn-3d-pearl w-full inline-flex items-center justify-center gap-2 rounded-full pl-2 pr-3.5 py-2 text-[11px] font-extrabold cursor-pointer"
+                className="btn-3d-obsidian w-full inline-flex items-center justify-center gap-2 rounded-full pl-2 pr-3.5 py-2 text-[11px] font-extrabold cursor-pointer"
               >
-                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
                   <Share2 className="w-3 h-3" />
                 </span>
                 <span>Share Link</span>
+              </button>
+            </div>
+
+            {/* Bottom Sidebar Sign Out Button */}
+            <div className="pt-3 border-t border-white/10">
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="btn-3d-obsidian w-full flex items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-xs font-extrabold cursor-pointer"
+              >
+                <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-xl">
+                  <LogOut className="w-3.5 h-3.5" />
+                </span>
+                <span>Sign Out</span>
               </button>
             </div>
           </aside>
@@ -597,7 +623,7 @@ export default function AffiliateDashboardPage() {
                   type="button"
                   onClick={shareOnWhatsApp}
                   title="Share Partner Link"
-                  className="btn-3d-pearl flex h-10 w-10 items-center justify-center rounded-2xl cursor-pointer"
+                  className="btn-3d-obsidian flex h-10 w-10 items-center justify-center rounded-2xl cursor-pointer"
                 >
                   <Share2 className="w-4 h-4" />
                 </button>
@@ -661,11 +687,11 @@ export default function AffiliateDashboardPage() {
                   type="button"
                   onClick={() => setActiveTab("REFERRALS")}
                   title="Referrals"
-                  className="hidden lg:flex btn-3d-pearl relative h-10 w-10 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
+                  className="hidden lg:flex btn-3d-obsidian relative h-10 w-10 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
                 >
                   <Bell className="w-4 h-4" />
                   {referrals.length > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neutral-900 px-1 font-mono text-[9px] font-black text-white">
+                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F59E0B] px-1 font-mono text-[9px] font-black text-black">
                       {referrals.length}
                     </span>
                   )}
@@ -702,16 +728,16 @@ export default function AffiliateDashboardPage() {
                         }
                       }}
                       disabled={!summary.canWithdraw}
-                      className={`w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2.5 rounded-full pl-2 pr-5 py-2.5 text-xs font-extrabold ${
+                      className={`btn-3d-obsidian w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2.5 rounded-full pl-2 pr-5 py-2.5 text-xs font-extrabold ${
                         summary.canWithdraw
-                          ? "btn-3d-emerald cursor-pointer"
-                          : "btn-3d-obsidian opacity-85 cursor-not-allowed"
+                          ? "cursor-pointer"
+                          : "opacity-80 cursor-not-allowed"
                       }`}
                     >
                       {summary.canWithdraw ? (
                         <>
-                          <span className="icon-3d-orb-light flex h-7 w-7 items-center justify-center rounded-full">
-                            <Unlock className="w-3.5 h-3.5 text-emerald-700" />
+                          <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-full">
+                            <Unlock className="w-3.5 h-3.5 text-emerald-400" />
                           </span>
                           <span>Send Money to My Bank</span>
                         </>
@@ -730,21 +756,21 @@ export default function AffiliateDashboardPage() {
                     </button>
                   </div>
 
-                  {/* 3 Giant 1-Tap Numbered Actions (Zero Jargon, Effortless for Anyone) */}
+                  {/* 3 Giant 1-Tap Numbered Actions (All Unified Sidebar Button Color) */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={shareOnWhatsApp}
-                      className="btn-3d-emerald flex items-center gap-3 rounded-2xl p-3 text-left cursor-pointer"
+                      className="btn-3d-obsidian flex items-center gap-3 rounded-2xl p-3 text-left cursor-pointer"
                     >
-                      <span className="icon-3d-orb-light flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
-                        <Share2 className="w-4 h-4 text-emerald-700" />
+                      <span className="icon-3d-orb-dark flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+                        <Share2 className="w-4 h-4 text-emerald-400" />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-xs font-black text-emerald-950">
+                        <div className="text-xs font-black text-white">
                           1. Share on WhatsApp
                         </div>
-                        <div className="text-[10px] font-semibold text-emerald-900/80 truncate">
+                        <div className="text-[10px] font-medium text-neutral-300 truncate">
                           Tap to send your code
                         </div>
                       </div>
@@ -774,16 +800,16 @@ export default function AffiliateDashboardPage() {
                     <button
                       type="button"
                       onClick={() => setShowBankModal(true)}
-                      className="btn-3d-pearl flex items-center gap-3 rounded-2xl p-3 text-left cursor-pointer"
+                      className="btn-3d-obsidian flex items-center gap-3 rounded-2xl p-3 text-left cursor-pointer"
                     >
                       <span className="icon-3d-orb-dark flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
                         <Landmark className="w-4 h-4" />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-xs font-black text-neutral-900">
+                        <div className="text-xs font-black text-white">
                           3. My Bank Account
                         </div>
-                        <div className="text-[10px] font-semibold text-neutral-600 truncate">
+                        <div className="text-[10px] font-medium text-neutral-300 truncate">
                           {user.bankName ? user.bankName : "Add bank to get paid"}
                         </div>
                       </div>
@@ -910,9 +936,9 @@ export default function AffiliateDashboardPage() {
                         </span>
                         <button
                           onClick={copyReferralUrl}
-                          className="btn-3d-pearl shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-2.5 py-1 text-[11px] font-extrabold cursor-pointer"
+                          className="btn-3d-obsidian shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-2.5 py-1 text-[11px] font-extrabold cursor-pointer"
                         >
-                          <span className="icon-3d-orb-light flex h-4 w-4 items-center justify-center rounded-full">
+                          <span className="icon-3d-orb-dark flex h-4 w-4 items-center justify-center rounded-full">
                             <Link2 className="w-2.5 h-2.5" />
                           </span>
                           <span>{copiedUrl ? "Copied!" : "Copy URL"}</span>
@@ -933,9 +959,9 @@ export default function AffiliateDashboardPage() {
                       </div>
                       <button
                         onClick={() => setShowBankModal(true)}
-                        className="btn-3d-pearl shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1.5 text-xs font-extrabold cursor-pointer"
+                        className="btn-3d-obsidian shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1.5 text-xs font-extrabold cursor-pointer"
                       >
-                        <span className="icon-3d-orb-light flex h-5 w-5 items-center justify-center rounded-full">
+                        <span className="icon-3d-orb-dark flex h-5 w-5 items-center justify-center rounded-full">
                           <Landmark className="w-3 h-3" />
                         </span>
                         <span>{user.bankName ? "Edit" : "Add"}</span>
@@ -954,9 +980,9 @@ export default function AffiliateDashboardPage() {
                       <button
                         type="button"
                         onClick={() => setActiveTab("REFERRALS")}
-                        className="btn-3d-pearl inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] font-extrabold cursor-pointer"
+                        className="btn-3d-obsidian inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] font-extrabold cursor-pointer"
                       >
-                        <span className="icon-3d-orb-light flex h-5 w-5 items-center justify-center rounded-full">
+                        <span className="icon-3d-orb-dark flex h-5 w-5 items-center justify-center rounded-full">
                           <Eye className="w-3 h-3" />
                         </span>
                         <span>See All</span>
@@ -969,7 +995,7 @@ export default function AffiliateDashboardPage() {
                         started.
                       </p>
                     ) : (
-                      <div className="divide-y divide-neutral-300/70">
+                      <div className="divide-y divide-neutral-500/45">
                         {filteredReferrals.slice(0, 4).map((ref: any) => {
                           const isPaid = ref.status === "PAID_CUSTOMER";
                           return (
@@ -1032,7 +1058,7 @@ export default function AffiliateDashboardPage() {
             {activeTab === "REFERRALS" && (
               <div
                 style={lightCard3D}
-                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 divide-y divide-neutral-300/70"
+                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 divide-y divide-neutral-500/45"
               >
                 {filteredReferrals.length === 0 ? (
                   <p className="py-12 text-center text-xs text-neutral-500">
@@ -1059,9 +1085,9 @@ export default function AffiliateDashboardPage() {
                             {ref.invoiceNumber && (
                               <Link
                                 href={`/invoice/${ref.invoiceNumber}`}
-                                className="btn-3d-pearl inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-2.5 py-0.5 font-mono text-[11px] font-extrabold"
+                                className="btn-3d-obsidian inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-2.5 py-0.5 font-mono text-[11px] font-extrabold"
                               >
-                                <span className="icon-3d-orb-light flex h-4 w-4 items-center justify-center rounded-full">
+                                <span className="icon-3d-orb-dark flex h-4 w-4 items-center justify-center rounded-full">
                                   <ArrowUpRight className="w-2.5 h-2.5" />
                                 </span>
                                 <span>Invoice</span>
@@ -1118,7 +1144,7 @@ export default function AffiliateDashboardPage() {
                     working hours.
                   </p>
                 ) : (
-                  <div className="divide-y divide-neutral-300/70">
+                  <div className="divide-y divide-neutral-500/45">
                     {filteredWithdrawals.map((w: any) => (
                       <div
                         key={w.id}
@@ -1204,10 +1230,10 @@ export default function AffiliateDashboardPage() {
                             "noopener,noreferrer"
                           );
                         }}
-                        className="btn-3d-emerald w-full inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-black cursor-pointer"
+                        className="btn-3d-obsidian w-full inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-extrabold cursor-pointer"
                       >
-                        <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
-                          <Share2 className="w-3.5 h-3.5 text-emerald-700" />
+                        <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
+                          <Share2 className="w-3.5 h-3.5 text-emerald-400" />
                         </span>
                         <span>Send on WhatsApp</span>
                       </button>
@@ -1286,7 +1312,7 @@ export default function AffiliateDashboardPage() {
               <button
                 onClick={() => setShowLeadModal(false)}
                 aria-label="Close modal"
-                className="btn-3d-pearl flex h-9 w-9 items-center justify-center rounded-full cursor-pointer"
+                className="btn-3d-obsidian flex h-9 w-9 items-center justify-center rounded-full cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1360,7 +1386,7 @@ export default function AffiliateDashboardPage() {
               <button
                 onClick={() => setShowWithdrawModal(false)}
                 aria-label="Close modal"
-                className="btn-3d-pearl flex h-9 w-9 items-center justify-center rounded-full cursor-pointer"
+                className="btn-3d-obsidian flex h-9 w-9 items-center justify-center rounded-full cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1431,10 +1457,10 @@ export default function AffiliateDashboardPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-3d-emerald w-full inline-flex items-center justify-center gap-2.5 rounded-full py-3 px-5 text-xs font-black cursor-pointer"
+                className="btn-3d-obsidian w-full inline-flex items-center justify-center gap-2.5 rounded-full py-3 px-5 text-xs font-extrabold cursor-pointer"
               >
-                <span className="icon-3d-orb-light flex h-7 w-7 items-center justify-center rounded-full">
-                  <Landmark className="w-3.5 h-3.5 text-emerald-700" />
+                <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-full">
+                  <Landmark className="w-3.5 h-3.5 text-emerald-400" />
                 </span>
                 <span>
                   {submitting
@@ -1463,7 +1489,7 @@ export default function AffiliateDashboardPage() {
               <button
                 onClick={() => setShowBankModal(false)}
                 aria-label="Close modal"
-                className="btn-3d-pearl flex h-9 w-9 items-center justify-center rounded-full cursor-pointer"
+                className="btn-3d-obsidian flex h-9 w-9 items-center justify-center rounded-full cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -2,6 +2,9 @@ import fs from "fs";
 import path from "path";
 
 export type UserRole = "AFFILIATE" | "ADMIN";
+export type PartnerTier = "REFERRAL" | "PROFESSIONAL" | "STRATEGIC";
+export type ApprovalStatus = "PENDING" | "APPROVED" | "SUSPENDED";
+export type ProductCategoryTier = "STANDARD" | "PREMIUM" | "HIGH_MARGIN" | "CUSTOM";
 
 export interface User {
   id: string;
@@ -11,7 +14,10 @@ export interface User {
   password: string; // plain for local prototype simplicity
   role: UserRole;
   referralCode: string;
-  commissionRate: number; // e.g., 10 for 10%
+  commissionRate: number; // e.g., 7.5 or 10
+  partnerTier?: PartnerTier;
+  approvalStatus?: ApprovalStatus;
+  profession?: string;
   bankName: string;
   accountNumber: string;
   accountName: string;
@@ -23,7 +29,8 @@ export type ReferralStatus =
   | "IN_DISCUSSION" // Chatting on WhatsApp / Email
   | "INVOICE_ISSUED" // Invoice generated & sent to client on WhatsApp/Email
   | "PARTIALLY_PAID" // Client paid a deposit on the invoice
-  | "PAID_CUSTOMER"; // Client paid invoice in full
+  | "PAID_CUSTOMER" // Client paid invoice in full
+  | "CANCELLED"; // Order cancelled or refunded
 
 export interface InvoiceItem {
   description: string;
@@ -60,8 +67,10 @@ export interface Referral {
   invoiceItems: InvoiceItem[];
   invoiceTotal: number;
   amountPaid: number;
-  expectedCommission: number; // 10% of invoiceTotal
-  earnedCommission: number; // 10% of amountPaid (actually credited to wallet)
+  appliedCommissionRate?: number; // Product-tier commission rate (5%, 7%, 10%, or custom)
+  productCategory?: ProductCategoryTier;
+  expectedCommission: number; // % of invoiceTotal
+  earnedCommission: number; // % of amountPaid (actually credited to wallet)
   payments: PaymentRecord[];
   createdAt: string;
   updatedAt: string;
@@ -132,22 +141,26 @@ const INITIAL_DB: DatabaseSchema = {
       {
         name: "Executive Team Smart NFC Cards (25 Units)",
         defaultPrice: 250000,
-        description: "Custom laser-engraved matte black PVC & Metal NFC cards with team profile dashboard.",
+        description:
+          "Custom laser-engraved matte black PVC & Metal NFC cards with team profile dashboard.",
       },
       {
         name: "Corporate Enterprise Identity Pack (100 Units)",
         defaultPrice: 650000,
-        description: "Full organization NFC card rollout, CRM lead capture integration & custom branding.",
+        description:
+          "Full organization NFC card rollout, CRM lead capture integration & custom branding.",
       },
       {
         name: "VIP Custom Metal Card Suite (10 Units)",
         defaultPrice: 180000,
-        description: "24K Brushed Black Steel NFC smart cards for C-Suite executives.",
+        description:
+          "24K Brushed Black Steel NFC smart cards for C-Suite executives.",
       },
       {
         name: "Custom B2B Order / Bespoke Solution",
         defaultPrice: 350000,
-        description: "Tailored corporate package quoted after WhatsApp or Email consultation.",
+        description:
+          "Tailored corporate package quoted after WhatsApp or Email consultation.",
       },
     ],
   },
@@ -206,7 +219,11 @@ export function getDb(): DatabaseSchema {
       fs.mkdirSync(dir, { recursive: true });
     }
     if (!fs.existsSync(DB_FILE_PATH)) {
-      fs.writeFileSync(DB_FILE_PATH, JSON.stringify(INITIAL_DB, null, 2), "utf-8");
+      fs.writeFileSync(
+        DB_FILE_PATH,
+        JSON.stringify(INITIAL_DB, null, 2),
+        "utf-8",
+      );
       return INITIAL_DB;
     }
     const raw = fs.readFileSync(DB_FILE_PATH, "utf-8");
@@ -230,17 +247,28 @@ export function resetDb(): DatabaseSchema {
   return INITIAL_DB;
 }
 
-export function getAffiliateWalletSummary(db: DatabaseSchema, affiliateId: string) {
+export function getAffiliateWalletSummary(
+  db: DatabaseSchema,
+  affiliateId: string,
+) {
   const user = db.users.find((u) => u.id === affiliateId);
-  const commissionRate = user?.commissionRate ?? db.settings.defaultCommissionRate;
+  const commissionRate =
+    user?.commissionRate ?? db.settings.defaultCommissionRate;
 
   const myReferrals = db.referrals.filter((r) => r.affiliateId === affiliateId);
-  const myWithdrawals = db.withdrawals.filter((w) => w.affiliateId === affiliateId);
+  const myWithdrawals = db.withdrawals.filter(
+    (w) => w.affiliateId === affiliateId,
+  );
 
-  const totalEarned = myReferrals.reduce((sum, r) => sum + (r.earnedCommission || 0), 0);
+  const totalEarned = myReferrals.reduce(
+    (sum, r) => sum + (r.earnedCommission || 0),
+    0,
+  );
   const pendingExpectedCommission = myReferrals.reduce(
-    (sum, r) => sum + Math.max(0, (r.expectedCommission || 0) - (r.earnedCommission || 0)),
-    0
+    (sum, r) =>
+      sum +
+      Math.max(0, (r.expectedCommission || 0) - (r.earnedCommission || 0)),
+    0,
   );
 
   const totalWithdrawnOrPending = myWithdrawals
@@ -261,7 +289,9 @@ export function getAffiliateWalletSummary(db: DatabaseSchema, affiliateId: strin
   const amountRemainingToUnlock = Math.max(0, minThreshold - availableBalance);
   const thresholdProgressPercent = Math.min(
     100,
-    minThreshold > 0 ? Math.round((availableBalance / minThreshold) * 100) : 100
+    minThreshold > 0
+      ? Math.round((availableBalance / minThreshold) * 100)
+      : 100,
   );
 
   return {
@@ -276,9 +306,11 @@ export function getAffiliateWalletSummary(db: DatabaseSchema, affiliateId: strin
     amountRemainingToUnlock,
     thresholdProgressPercent,
     totalReferralsCount: myReferrals.length,
-    payingCustomersCount: myReferrals.filter((r) => r.status === "PAID_CUSTOMER").length,
+    payingCustomersCount: myReferrals.filter(
+      (r) => r.status === "PAID_CUSTOMER",
+    ).length,
     invoicedCount: myReferrals.filter(
-      (r) => r.status === "INVOICE_ISSUED" || r.status === "PARTIALLY_PAID"
+      (r) => r.status === "INVOICE_ISSUED" || r.status === "PARTIALLY_PAID",
     ).length,
   };
 }

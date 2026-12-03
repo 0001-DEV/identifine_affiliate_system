@@ -119,13 +119,15 @@ export default function ClientInvoicePage() {
     <div className="bg-executive-grid py-10 px-4 sm:px-6">
       <div className="mx-auto max-w-3xl space-y-6">
         {/* Top Action Bar (Hidden when printing) */}
-        <div className="no-print flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="no-print flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => window.history.back()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-800 bg-neutral-900 px-3.5 py-2 text-xs font-medium text-neutral-300 hover:text-white"
+              className="btn-3d-obsidian inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-bold cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
+                <ArrowLeft className="w-3.5 h-3.5" />
+              </span>
               <span>Back</span>
             </button>
           </div>
@@ -133,27 +135,28 @@ export default function ClientInvoicePage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleCopyInvoiceLink}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
+              className="btn-3d-obsidian inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-bold cursor-pointer"
             >
-              {copiedLink ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Invoice Link Copied!</span>
-                </>
-              ) : (
-                <>
+              <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
+                {copiedLink ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                ) : (
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Link for WhatsApp / Email</span>
-                </>
-              )}
+                )}
+              </span>
+              <span>
+                {copiedLink ? "Link Copied!" : "Copy Invoice Link"}
+              </span>
             </button>
 
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-bold text-black hover:bg-neutral-200"
+              className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-extrabold cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Print / Save PDF</span>
+              <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                <Printer className="w-3.5 h-3.5" />
+              </span>
+              <span>Print / PDF</span>
             </button>
           </div>
         </div>
@@ -166,7 +169,7 @@ export default function ClientInvoicePage() {
         )}
 
         {/* OFFICIAL MONOCHROME EXECUTIVE INVOICE SHEET */}
-        <div className="rounded-2xl border border-neutral-300 bg-white text-black p-8 sm:p-12 shadow-2xl">
+        <div className="rounded-2xl border border-neutral-300 bg-white text-black p-4 sm:p-12 shadow-2xl overflow-x-auto">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6 border-b-2 border-black pb-8">
             <div className="space-y-2">
@@ -385,13 +388,15 @@ export default function ClientInvoicePage() {
             <button
               onClick={handleSimulateClientPayment}
               disabled={paying}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-xs sm:text-sm font-bold text-black hover:bg-neutral-200 transition shrink-0 shadow-lg"
+              className="btn-3d-emerald w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full pl-2 pr-5 py-2.5 text-xs sm:text-sm font-black shrink-0 cursor-pointer"
             >
-              <CreditCard className="w-4 h-4" />
+              <span className="icon-3d-orb-light flex h-7 w-7 items-center justify-center rounded-full">
+                <CreditCard className="w-4 h-4 text-emerald-700" />
+              </span>
               <span>
                 {paying
                   ? "Confirming Payment..."
-                  : `Confirm Payment of ${currency}${balanceDue.toLocaleString()}`}
+                  : `Confirm Payment (${currency}${balanceDue.toLocaleString()})`}
               </span>
             </button>
           </div>

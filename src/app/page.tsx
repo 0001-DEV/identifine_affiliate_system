@@ -689,10 +689,7 @@ export default function HomePage() {
                           </p>
                         </div>
 
-                        <div className="pt-6 border-t border-neutral-200 flex items-center justify-between">
-                          <span className="font-mono font-bold text-sm sm:text-base text-neutral-500">
-                            7.5% Commission
-                          </span>
+                        <div className="pt-6 border-t border-neutral-200 flex items-center justify-end">
                           <Link
                             href={`/portal?tab=register&product=${prod.id}`}
                             onClick={(e) => e.stopPropagation()}
@@ -716,9 +713,6 @@ export default function HomePage() {
                       <h3 className="font-bold text-xl sm:text-2xl text-neutral-900 tracking-tight">
                         {prod.name}
                       </h3>
-                      <p className="text-sm font-bold text-neutral-500 mt-1">
-                        7.5% Cash Commission
-                      </p>
                     </div>
                   </div>
                 ))}
@@ -729,36 +723,96 @@ export default function HomePage() {
         {/* =========================================================================
             3. HOW IT WORKS SECTION
            ========================================================================= */}
-        <section id="how-it-works" data-dark="true" className="py-16 sm:py-32 bg-[#17171A] text-white border-b border-white/10">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center space-y-4 mb-12 sm:mb-20">
-              <h2 style={{ color: "#FFFFFF" }} className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal !text-white tracking-tight leading-[1.08] sm:leading-[1.05]">
+        <section
+          id="how-it-works"
+          data-dark="true"
+          className="relative overflow-hidden py-20 sm:py-32 bg-[#0E0E10] text-white border-b border-white/10"
+        >
+          {/* Ambient background: soft gold glow + faint grid */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/3 h-[520px] w-[820px] max-w-[140vw] rounded-full bg-[#F59E0B]/[0.10] blur-[120px]" />
+            <div className="absolute bottom-0 right-0 translate-x-1/3 translate-y-1/3 h-[380px] w-[380px] rounded-full bg-[#F59E0B]/[0.06] blur-[100px]" />
+            <div className="absolute inset-0 bg-executive-grid opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]" />
+          </div>
+
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            {/* Heading */}
+            <div className="text-center mb-14 sm:mb-20">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-[#FBBF24] mb-6">
+                <Sparkles className="w-3.5 h-3.5" />
+                <div>5 Simple Steps</div>
+              </div>
+              <h2
+                style={{ color: "#FFFFFF" }}
+                className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal !text-white tracking-tight leading-[1.08] sm:leading-[1.05]"
+              >
                 How It Works
               </h2>
-              <p style={{ color: "#FFFFFF" }} className="text-base sm:text-xl !text-white font-normal">
+              <p
+                style={{ color: "#FFFFFF" }}
+                className="mt-5 text-base sm:text-xl !text-white font-normal opacity-80"
+              >
                 Join. Refer. Earn. It&apos;s that simple!
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-              {[
-                { step: "1", title: "Register", desc: "Create your free affiliate account in seconds" },
-                { step: "2", title: "Get Your Link", desc: "Receive unique tracking link & custom promo code" },
-                { step: "3", title: "Refer Business", desc: "Share with companies, executives & contacts" },
-                { step: "4", title: "Earn Commission", desc: "Earn lucrative cash commissions on every product purchase" },
-                { step: "5", title: "Withdraw", desc: "Instant automated Paystack bank transfers" },
-              ].map((item, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-7 text-center space-y-4 hover:border-[#F59E0B]/50 transition group flex flex-col justify-between"
-                >
-                  <div style={{ color: "#FFFFFF" }} className="h-12 w-12 rounded-full bg-black border border-white/30 !text-white font-black text-base flex items-center justify-center mx-auto shadow-md">
-                    {item.step}
+            {/* Steps */}
+            <div className="relative">
+              {/* Desktop connector line running through the step icons */}
+              <div
+                aria-hidden="true"
+                className="hidden lg:block absolute left-[10%] right-[10%] top-[60px] h-px bg-gradient-to-r from-transparent via-[#F59E0B]/50 to-transparent"
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 sm:gap-6">
+                {[
+                  { step: "01", title: "Register", desc: "Create your free affiliate account in seconds", Icon: Users },
+                  { step: "02", title: "Get Your Link", desc: "Receive unique tracking link & custom promo code", Icon: Zap },
+                  { step: "03", title: "Refer Business", desc: "Share with companies, executives & contacts", Icon: Briefcase },
+                  { step: "04", title: "Earn Commission", desc: "Earn lucrative cash commissions on every product purchase", Icon: DollarSign },
+                  { step: "05", title: "Withdraw", desc: "Instant automated Paystack bank transfers", Icon: ShieldCheck },
+                ].map(({ step, title, desc, Icon }, idx, arr) => (
+                  <div
+                    key={step}
+                    className={`group relative flex flex-col items-center text-center rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] backdrop-blur-sm px-6 pt-8 pb-8 transition-all duration-500 hover:-translate-y-2 hover:border-[#F59E0B]/60 hover:shadow-[0_20px_60px_-15px_rgba(245,158,11,0.35)] ${
+                      idx === arr.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""
+                    }`}
+                  >
+                    {/* Large faint step numeral */}
+                    <div className="pointer-events-none absolute top-3 right-5 font-black text-5xl leading-none text-white/[0.06] group-hover:text-[#F59E0B]/20 transition-colors duration-500 select-none">
+                      {step}
+                    </div>
+
+                    {/* Icon medallion */}
+                    <div className="relative z-10 mb-6">
+                      <div className="absolute inset-0 rounded-full bg-[#F59E0B]/30 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      <div className="relative h-14 w-14 rounded-full bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#B45309] p-[1.5px] shadow-[0_8px_24px_-6px_rgba(245,158,11,0.6)]">
+                        <div className="h-full w-full rounded-full bg-[#141416] flex items-center justify-center text-[#FBBF24] group-hover:bg-transparent group-hover:text-[#0E0E10] transition-colors duration-500">
+                          <Icon className="w-6 h-6" strokeWidth={2} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#F59E0B] mb-2">
+                      Step {step}
+                    </div>
+                    <h3 style={{ color: "#FFFFFF" }} className="font-semibold text-lg sm:text-xl !text-white tracking-tight">
+                      {title}
+                    </h3>
+                    <p style={{ color: "#FFFFFF" }} className="text-sm !text-white opacity-70 leading-relaxed mt-2.5 max-w-[240px]">
+                      {desc}
+                    </p>
                   </div>
-                  <div>
-                    <h3 style={{ color: "#FFFFFF" }} className="font-extrabold text-base !text-white">{item.title}</h3>
-                    <p style={{ color: "#FFFFFF" }} className="text-xs !text-white opacity-100 leading-relaxed mt-2">{item.desc}</p>
-                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Trust strip */}
+            <div className="mt-14 sm:mt-16 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm">
+              {["100% free to join", "No hidden fees", "Real-time earnings tracking"].map((t) => (
+                <div key={t} className="flex items-center gap-2 text-white/80">
+                  <CheckCircle2 className="w-4 h-4 text-[#F59E0B]" />
+                  <div>{t}</div>
                 </div>
               ))}
             </div>

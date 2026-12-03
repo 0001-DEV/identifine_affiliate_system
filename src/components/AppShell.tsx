@@ -44,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!mounted) return;
     if (!currentUserId && !isPublicRoute) {
-      router.replace("/");
+      router.replace("/login");
       return;
     }
     if (
@@ -62,7 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("xtrem_user_role");
     localStorage.removeItem("xtrem_user_code");
     window.dispatchEvent(new Event("xtrem-auth-change"));
-    router.push("/");
+    router.replace("/login");
   };
 
   // If on a public route, render directly without the authenticated app bar
@@ -79,7 +79,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname?.startsWith("/r/")
   ) {
     const hasOwnNav =
-      pathname === "/" || pathname === "/pricing" || pathname === "/faq";
+      pathname === "/" ||
+      pathname === "/pricing" ||
+      pathname === "/faq" ||
+      pathname === "/login" ||
+      pathname === "/register" ||
+      pathname === "/portal";
 
     return (
       <div className="min-h-[100dvh] bg-[#070708] text-white relative">
@@ -94,39 +99,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#070708] text-white">
-      {/* Ultra-Clean Minimal App Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070708]/90 backdrop-blur-md">
-        <div
-          className={`mx-auto flex items-center justify-between gap-2 px-4 py-3.5 sm:py-4 ${
-            pathname?.startsWith("/admin") ? "max-w-5xl" : "max-w-2xl"
-          }`}
-        >
+    <div
+      style={{ backgroundColor: "#E5E7EB" }}
+      className="min-h-[100dvh] bg-[#E5E7EB] text-neutral-900"
+    >
+      {/* Clean Light-Gray App Bar */}
+      <header className="sticky top-0 z-40 border-b border-neutral-300/80 bg-[#ECEEF2]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5">
           <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"} className="shrink-0">
-            <XtremLogo size="sm" showSubtitle={false} />
+            <XtremLogo variant="dark" size="sm" showSubtitle={false} />
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <ThemeToggle showLabel={false} />
-            <span className="hidden sm:inline max-w-[140px] truncate text-xs font-medium text-neutral-300">
+            <span className="hidden sm:inline max-w-[160px] truncate text-xs font-bold text-neutral-700">
               {userName}
             </span>
             <button
               onClick={handleLogout}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-neutral-300 hover:bg-white hover:text-black transition"
+              className="btn-3d-pearl shrink-0 inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                <LogOut className="w-3.5 h-3.5" />
+              </span>
               <span>Sign Out</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main
-        className={`mx-auto px-4 py-6 sm:py-8 ${
-          pathname?.startsWith("/admin") ? "max-w-5xl" : "max-w-2xl"
-        }`}
-      >
+      <main className="mx-auto max-w-6xl px-2.5 sm:px-6 pt-3 pb-28 sm:pt-6 lg:pb-8">
         {children}
       </main>
     </div>

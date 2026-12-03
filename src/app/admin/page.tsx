@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  LayoutDashboard,
   FileText,
   CheckCircle2,
   Landmark,
@@ -13,24 +14,51 @@ import {
   ArrowUpRight,
   X,
   CreditCard,
-  Lock,
-  Unlock,
+  Search,
+  DollarSign,
+  Briefcase,
+  Clock,
+  Activity,
+  Bell,
+  Crown,
+  ShieldCheck,
+  Ban,
+  Save,
+  Eye,
 } from "lucide-react";
+
+type AdminSection =
+  | "OVERVIEW"
+  | "REFERRALS"
+  | "WITHDRAWALS"
+  | "AFFILIATES"
+  | "SETTINGS";
+
+const lightCard3D: React.CSSProperties = {
+  background: "linear-gradient(155deg, #F9FAFC 0%, #E9ECF2 100%)",
+  border: "1.5px solid rgba(255, 255, 255, 0.94)",
+  boxShadow:
+    "0 14px 28px -10px rgba(15, 23, 42, 0.14), -6px -6px 16px rgba(255, 255, 255, 0.92), inset 0 2px 3px rgba(255, 255, 255, 0.95)",
+};
 
 export default function AdminPortalPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<
-    "REFERRALS" | "WITHDRAWALS" | "AFFILIATES" | "SETTINGS"
-  >("REFERRALS");
+  const [activeTab, setActiveTab] = useState<AdminSection>("OVERVIEW");
+  const [searchQuery, setSearchQuery] = useState("");
   const [bannerMsg, setBannerMsg] = useState("");
   const [copiedId, setCopiedId] = useState("");
+  const [adminName, setAdminName] = useState("Admin");
 
   // Invoice Generator Modal State
   const [invoiceTarget, setInvoiceTarget] = useState<any>(null);
   const [itemDesc, setItemDesc] = useState("");
   const [itemQty, setItemQty] = useState<number>(1);
   const [itemUnitPrice, setItemUnitPrice] = useState<number>(250000);
+  const [invoiceCommissionRate, setInvoiceCommissionRate] = useState<number>(7);
+  const [invoiceCategory, setInvoiceCategory] = useState<
+    "STANDARD" | "PREMIUM" | "HIGH_MARGIN" | "CUSTOM"
+  >("PREMIUM");
   const [invoiceNotes, setInvoiceNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -43,13 +71,10 @@ export default function AdminPortalPage() {
   );
 
   // Settings State
-  const [commissionRate, setCommissionRate] = useState<number>(10);
-  const [minThreshold, setMinThreshold] = useState<number>(50000);
+  const [commissionRate, setCommissionRate] = useState<number>(7.5);
+  const [minThreshold, setMinThreshold] = useState<number>(25000);
   const [currencySymbol, setCurrencySymbol] = useState<string>("₦");
   const [companyWhatsapp, setCompanyWhatsapp] = useState<string>("");
-  const [companyBankName, setCompanyBankName] = useState<string>("");
-  const [companyAccountNumber, setCompanyAccountNumber] = useState<string>("");
-  const [companyAccountName, setCompanyAccountName] = useState<string>("");
 
   const loadAdminData = async () => {
     try {
@@ -61,9 +86,6 @@ export default function AdminPortalPage() {
         setMinThreshold(json.settings.minWithdrawalAmount);
         setCurrencySymbol(json.settings.currencySymbol);
         setCompanyWhatsapp(json.settings.companyWhatsapp);
-        setCompanyBankName(json.settings.companyBankName);
-        setCompanyAccountNumber(json.settings.companyAccountNumber);
-        setCompanyAccountName(json.settings.companyAccountName);
       }
     } catch (err) {
       console.error(err);
@@ -73,13 +95,58 @@ export default function AdminPortalPage() {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedName = localStorage.getItem("xtrem_user_name");
+      if (savedName) {
+        setAdminName(savedName.split(" ")[0]);
+      }
+    }
     loadAdminData();
   }, []);
 
+  const filteredReferrals = useMemo(() => {
+    const list = data?.referrals || [];
+    if (!searchQuery.trim()) return list;
+    const q = searchQuery.toLowerCase();
+    return list.filter(
+      (r: any) =>
+        r.businessName?.toLowerCase().includes(q) ||
+        r.affiliateName?.toLowerCase().includes(q) ||
+        r.affiliateCode?.toLowerCase().includes(q) ||
+        r.invoiceNumber?.toLowerCase().includes(q)
+    );
+  }, [data, searchQuery]);
+
+  const filteredWithdrawals = useMemo(() => {
+    const list = data?.withdrawals || [];
+    if (!searchQuery.trim()) return list;
+    const q = searchQuery.toLowerCase();
+    return list.filter(
+      (w: any) =>
+        w.affiliateName?.toLowerCase().includes(q) ||
+        w.bankName?.toLowerCase().includes(q) ||
+        w.accountNumber?.toLowerCase().includes(q) ||
+        w.reference?.toLowerCase().includes(q)
+    );
+  }, [data, searchQuery]);
+
+  const filteredAffiliates = useMemo(() => {
+    const list = data?.affiliatesWithSummary || [];
+    if (!searchQuery.trim()) return list;
+    const q = searchQuery.toLowerCase();
+    return list.filter(
+      (a: any) =>
+        a.name?.toLowerCase().includes(q) ||
+        a.referralCode?.toLowerCase().includes(q) ||
+        a.email?.toLowerCase().includes(q) ||
+        a.bankName?.toLowerCase().includes(q)
+    );
+  }, [data, searchQuery]);
+
   if (loading || !data) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-white border-t-transparent" />
+      <div className="flex h-72 items-center justify-center">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-neutral-800 border-t-transparent" />
       </div>
     );
   }
@@ -105,6 +172,10 @@ export default function AdminPortalPage() {
       );
       setItemUnitPrice(foundPkg?.defaultPrice || 250000);
     }
+    setInvoiceCommissionRate(
+      ref.appliedCommissionRate ?? settings.defaultCommissionRate ?? 7
+    );
+    setInvoiceCategory(ref.productCategory || "PREMIUM");
     setInvoiceNotes(ref.notes || "");
   };
 
@@ -126,6 +197,8 @@ export default function AdminPortalPage() {
               unitPrice: Number(itemUnitPrice),
             },
           ],
+          appliedCommissionRate: Number(invoiceCommissionRate),
+          productCategory: invoiceCategory,
           notes: invoiceNotes,
         }),
       });
@@ -215,6 +288,34 @@ export default function AdminPortalPage() {
     }
   };
 
+  const handleUpdatePartner = async (
+    userId: string,
+    updates: {
+      partnerTier?: "REFERRAL" | "PROFESSIONAL" | "STRATEGIC";
+      approvalStatus?: "PENDING" | "APPROVED" | "SUSPENDED";
+    }
+  ) => {
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/platform", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "UPDATE_PARTNER",
+          userId,
+          ...updates,
+        }),
+      });
+      if (res.ok) {
+        setBannerMsg("Partner tier / status updated.");
+        setTimeout(() => setBannerMsg(""), 3500);
+        await loadAdminData();
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -228,9 +329,6 @@ export default function AdminPortalPage() {
           minWithdrawalAmount: minThreshold,
           currencySymbol,
           companyWhatsapp,
-          companyBankName,
-          companyAccountNumber,
-          companyAccountName,
         }),
       });
       if (res.ok) {
@@ -251,580 +349,1160 @@ export default function AdminPortalPage() {
     setTimeout(() => setCopiedId(""), 2500);
   };
 
+  // Financial & Network Metrics
   const pendingWithdrawalsCount = withdrawals.filter(
     (w: any) => w.status === "PENDING"
   ).length;
   const paidCount = referrals.filter(
     (r: any) => r.status === "PAID_CUSTOMER"
   ).length;
+  const unbilledCount = referrals.filter((r: any) => !r.invoiceNumber).length;
+
+  const grossBilledVolume = referrals.reduce(
+    (sum: number, r: any) => sum + (r.invoiceTotal || 0),
+    0
+  );
+  const collectedRevenue = referrals
+    .filter((r: any) => r.status === "PAID_CUSTOMER")
+    .reduce(
+      (sum: number, r: any) => sum + (r.amountPaid || r.invoiceTotal || 0),
+      0
+    );
+  const unpaidBilledBalance = Math.max(0, grossBilledVolume - collectedRevenue);
+  const totalCommissionsCredited = referrals.reduce(
+    (sum: number, r: any) => sum + (r.earnedCommission || 0),
+    0
+  );
+  const netRetainedRevenue = Math.max(
+    0,
+    collectedRevenue - totalCommissionsCredited
+  );
+  const totalPayoutsDisbursed = withdrawals
+    .filter((w: any) => w.status === "APPROVED_PAID")
+    .reduce((sum: number, w: any) => sum + (w.amount || 0), 0);
+  const pendingPayoutAmount = withdrawals
+    .filter((w: any) => w.status === "PENDING")
+    .reduce((sum: number, w: any) => sum + (w.amount || 0), 0);
+  const unclaimedPartnerWallets = affiliatesWithSummary.reduce(
+    (sum: number, a: any) => sum + (a.summary?.availableBalance || 0),
+    0
+  );
+  const withdrawEligiblePartners = affiliatesWithSummary.filter(
+    (a: any) => a.summary?.canWithdraw
+  ).length;
+
+  const nextUnbilledReferral = referrals.find((r: any) => !r.invoiceNumber);
+
+  const sidebarNav: Array<{
+    id: AdminSection;
+    label: string;
+    shortLabel: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: number;
+  }> = [
+    {
+      id: "OVERVIEW",
+      label: "Dashboard",
+      shortLabel: "Home",
+      icon: LayoutDashboard,
+    },
+    {
+      id: "REFERRALS",
+      label: "Client Invoices",
+      shortLabel: "Invoices",
+      icon: FileText,
+      badge: referrals.length,
+    },
+    {
+      id: "WITHDRAWALS",
+      label: "Payouts",
+      shortLabel: "Payouts",
+      icon: Landmark,
+      badge: pendingWithdrawalsCount > 0 ? pendingWithdrawalsCount : undefined,
+    },
+    {
+      id: "AFFILIATES",
+      label: "Partners",
+      shortLabel: "Partners",
+      icon: Users,
+      badge: affiliatesWithSummary.length,
+    },
+    {
+      id: "SETTINGS",
+      label: "Settings",
+      shortLabel: "Settings",
+      icon: Settings,
+    },
+  ];
+
+  const sectionHeading =
+    activeTab === "OVERVIEW"
+      ? "Dashboard"
+      : activeTab === "REFERRALS"
+      ? "Client Invoices"
+      : activeTab === "WITHDRAWALS"
+      ? "Partner Payouts"
+      : activeTab === "AFFILIATES"
+      ? "Registered Partners"
+      : "Platform Settings";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      {/* Toast Notification */}
       {bannerMsg && (
-        <div className="flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 text-xs sm:text-sm font-bold text-black shadow-xl">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{bannerMsg}</span>
+        <div
+          style={lightCard3D}
+          className="flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-neutral-900"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+            <span className="truncate sm:whitespace-normal">{bannerMsg}</span>
           </div>
-          <button onClick={() => setBannerMsg("")}>
-            <X className="w-4 h-4" />
+          <button
+            onClick={() => setBannerMsg("")}
+            aria-label="Dismiss notification"
+            className="btn-3d-pearl h-7 w-7 shrink-0 rounded-full flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* 1. CLEAR TITLE & 3 QUICK OVERVIEW BOXES */}
-      <div className="rounded-3xl border border-white/15 bg-[#111113] p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-white">
-              Admin Control Center
-            </h1>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              1. Create an invoice for a referred client → 2. Confirm when they pay → 3. Approve affiliate bank withdrawals
-            </p>
-          </div>
-        </div>
+      {/* =====================================================================
+          OUTER SCULPTED 3D LIGHT-GRAY CONSOLE FRAME (DARK SIDEBAR + LIGHT-GRAY STAGE)
+         ===================================================================== */}
+      <div
+        className="rounded-[26px] sm:rounded-[38px] p-3 sm:p-5"
+        style={{
+          background:
+            "linear-gradient(145deg, #F2F4F8 0%, #E5E8EF 52%, #DADEE7 100%)",
+          border: "2px solid rgba(255, 255, 255, 0.92)",
+          boxShadow:
+            "0 28px 70px -18px rgba(15, 23, 42, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.95)",
+        }}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+          {/* =================================================================
+              DESKTOP SCULPTED 3D DARK PILL SIDEBAR (KEPT DARK AS REQUESTED)
+             ================================================================= */}
+          <aside
+            className="hidden lg:flex lg:col-span-3 rounded-[32px] p-5 flex-col justify-between gap-6 text-white"
+            style={{
+              background: "linear-gradient(180deg, #161922 0%, #101219 100%)",
+              border: "1.5px solid rgba(255, 255, 255, 0.12)",
+              boxShadow:
+                "12px 18px 38px rgba(15, 23, 42, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.10)",
+            }}
+          >
+            <div className="space-y-6">
+              {/* 1. Circular 3D Beveled Avatar Medallion + Greeting */}
+              <div className="flex flex-col items-center gap-3 pt-1 text-center">
+                <div
+                  className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full p-1.5"
+                  style={{
+                    background:
+                      "linear-gradient(145deg, #2A2E39 0%, #14161D 100%)",
+                    border: "2px solid rgba(255, 255, 255, 0.14)",
+                    boxShadow:
+                      "0 14px 28px rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(255, 255, 255, 0.12)",
+                  }}
+                >
+                  <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-b from-[#232732] to-[#12141A] border border-white/10">
+                    <img
+                      src="/identifine-icon.png"
+                      alt="Identifine Admin"
+                      className="h-11 w-auto object-contain drop-shadow"
+                    />
+                  </div>
+                  <span
+                    title="HQ Online"
+                    className="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-[#14161D] bg-emerald-400"
+                  />
+                </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-white/10 bg-black p-4">
-            <div className="text-xs text-neutral-400">Referred Clients</div>
-            <div className="text-2xl font-black font-mono text-white mt-1">
-              {referrals.length}{" "}
-              <span className="text-xs font-normal text-emerald-400">
-                ({paidCount} Paid)
-              </span>
+                <div>
+                  <div className="text-lg font-extrabold tracking-tight text-white">
+                    Hi, {adminName}!
+                  </div>
+                  <div className="mt-0.5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] font-bold text-neutral-300">
+                    <span>{settings.defaultCommissionRate}% Rate</span>
+                    <span>•</span>
+                    <span>{affiliatesWithSummary.length} Partners</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Vertical 3D Icon Menu */}
+              <nav className="flex flex-col gap-2">
+                {sidebarNav.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full flex items-center justify-between gap-2.5 rounded-2xl px-3 py-2.5 text-[13px] cursor-pointer ${
+                        active
+                          ? "btn-3d-pearl font-extrabold"
+                          : "btn-3d-obsidian font-semibold opacity-90 hover:opacity-100"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
+                            active ? "icon-3d-orb-light" : "icon-3d-orb-dark"
+                          }`}
+                        >
+                          <Icon className="w-3.5 h-3.5 stroke-[2.3]" />
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </span>
+
+                      {item.badge !== undefined && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
+                            active
+                              ? "bg-neutral-900/15 text-neutral-900"
+                              : "bg-white/10 text-neutral-200"
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
-          </div>
+          </aside>
 
-          <div className="rounded-2xl border border-white/10 bg-black p-4">
-            <div className="text-xs text-neutral-400">Registered Affiliates</div>
-            <div className="text-2xl font-black font-mono text-white mt-1">
-              {affiliatesWithSummary.length}
+          {/* =================================================================
+              RIGHT MAIN STAGE (lg:col-span-9) — LIGHT-GRAY SCULPTED WORKSPACE
+             ================================================================= */}
+          <div className="lg:col-span-9 flex flex-col gap-4 sm:gap-5 min-w-0 text-neutral-900">
+            {/* MOBILE COMPACT PROFILE STRIP (lg:hidden) */}
+            <div className="flex lg:hidden items-center justify-between gap-2 px-0.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="icon-3d-orb-dark flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/60">
+                  <img
+                    src="/identifine-icon.png"
+                    alt="Admin"
+                    className="h-5 w-auto object-contain"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold text-neutral-900 truncate">
+                    Hi, {adminName}!
+                  </div>
+                  <div className="font-mono text-[10px] font-semibold text-neutral-600">
+                    {settings.defaultCommissionRate}% Rate • HQ Admin
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveTab(
+                      pendingWithdrawalsCount > 0 ? "WITHDRAWALS" : "REFERRALS"
+                    )
+                  }
+                  title="Notifications"
+                  className="btn-3d-pearl relative flex h-10 w-10 items-center justify-center rounded-2xl cursor-pointer"
+                >
+                  <Bell className="w-4 h-4" />
+                  {pendingWithdrawalsCount + unbilledCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neutral-900 px-1 font-mono text-[9px] font-black text-white">
+                      {pendingWithdrawalsCount + unbilledCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("SETTINGS")}
+                  title="Platform Settings"
+                  className="btn-3d-pearl flex h-10 w-10 items-center justify-center rounded-2xl cursor-pointer"
+                >
+                  <Settings className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div className="rounded-2xl border border-white/10 bg-black p-4">
-            <div className="text-xs text-neutral-400">Pending Withdrawals</div>
-            <div className="text-2xl font-black font-mono text-white mt-1">
-              {pendingWithdrawalsCount}
+            {/* TOP STAGE HEADER: Section Heading + Recessed Light-Gray Search + 3D Icon Actions */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-0.5">
+              <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-neutral-900">
+                {sectionHeading}
+              </h1>
+
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="relative flex-1 sm:w-64 rounded-full"
+                  style={{
+                    background:
+                      "linear-gradient(145deg, #D9DDE6 0%, #EEF0F5 100%)",
+                    border: "1px solid rgba(255, 255, 255, 0.85)",
+                    boxShadow: "inset 0 2px 5px rgba(15, 23, 42, 0.12)",
+                  }}
+                >
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-500" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search clients, partners..."
+                    className="w-full rounded-full bg-transparent pl-9 pr-4 py-2 text-xs font-medium text-neutral-900 placeholder-neutral-500 focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveTab(
+                      pendingWithdrawalsCount > 0 ? "WITHDRAWALS" : "REFERRALS"
+                    )
+                  }
+                  title="Pending actions"
+                  className="hidden lg:flex btn-3d-pearl relative h-10 w-10 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
+                >
+                  <Bell className="w-4 h-4" />
+                  {pendingWithdrawalsCount + unbilledCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neutral-900 px-1 font-mono text-[9px] font-black text-white">
+                      {pendingWithdrawalsCount + unbilledCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("SETTINGS")}
+                  title="Platform Settings"
+                  className="hidden lg:flex btn-3d-pearl h-10 w-10 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                </button>
+              </div>
             </div>
+
+            {/* ===============================================================
+                VIEW 1: DASHBOARD OVERVIEW
+               =============================================================== */}
+            {activeTab === "OVERVIEW" && (
+              <div className="space-y-4 sm:space-y-5">
+                {/* Welcome Banner Card (Sculpted Light Gray) */}
+                <div
+                  style={lightCard3D}
+                  className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                >
+                  <div className="space-y-0.5">
+                    <div className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em] text-neutral-500">
+                      Identifine &amp; Xtreme Cardz HQ
+                    </div>
+                    <h2 className="text-lg sm:text-2xl font-extrabold text-neutral-900">
+                      Welcome back, {adminName}!
+                    </h2>
+                  </div>
+
+                  {nextUnbilledReferral ? (
+                    <button
+                      onClick={() => openInvoiceGenerator(nextUnbilledReferral)}
+                      className="btn-3d-obsidian w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2.5 rounded-full pl-2 pr-5 py-2 text-xs font-extrabold cursor-pointer"
+                    >
+                      <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-full">
+                        <FileText className="w-3.5 h-3.5 stroke-[2.3]" />
+                      </span>
+                      <span>Bill Next Lead</span>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setActiveTab("REFERRALS")}
+                      className="btn-3d-obsidian w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2.5 rounded-full pl-2 pr-5 py-2 text-xs font-extrabold cursor-pointer"
+                    >
+                      <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-full">
+                        <FileText className="w-3.5 h-3.5 stroke-[2.3]" />
+                      </span>
+                      <span>Open Invoices</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* 4 Sculpted Light-Gray 3D Icon KPI Buttons */}
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                  {[
+                    {
+                      label: "Collected Revenue",
+                      value: `${currency}${collectedRevenue.toLocaleString()}`,
+                      sub: `${paidCount} paid`,
+                      icon: DollarSign,
+                      accent: "text-emerald-700",
+                      onClick: () => setActiveTab("REFERRALS"),
+                    },
+                    {
+                      label: "Gross Billed",
+                      value: `${currency}${grossBilledVolume.toLocaleString()}`,
+                      sub:
+                        unbilledCount > 0
+                          ? `${unbilledCount} unbilled`
+                          : "All billed",
+                      icon: FileText,
+                      accent: "text-neutral-600",
+                      onClick: () => setActiveTab("REFERRALS"),
+                    },
+                    {
+                      label: "Partner Commissions",
+                      value: `${currency}${totalCommissionsCredited.toLocaleString()}`,
+                      sub: `${settings.defaultCommissionRate}% rate`,
+                      icon: Users,
+                      accent: "text-amber-700",
+                      onClick: () => setActiveTab("AFFILIATES"),
+                    },
+                    {
+                      label: "Payouts Disbursed",
+                      value: `${currency}${totalPayoutsDisbursed.toLocaleString()}`,
+                      sub: `${pendingWithdrawalsCount} pending`,
+                      icon: Landmark,
+                      accent: "text-neutral-600",
+                      onClick: () => setActiveTab("WITHDRAWALS"),
+                    },
+                  ].map((card) => {
+                    const Icon = card.icon;
+                    return (
+                      <button
+                        key={card.label}
+                        type="button"
+                        onClick={card.onClick}
+                        className="btn-3d-pearl text-left rounded-[22px] sm:rounded-[24px] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 min-w-0 cursor-pointer"
+                      >
+                        <div className="icon-3d-orb-dark flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-2xl">
+                          <Icon className="w-4 h-4 stroke-[2.3]" />
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="text-[11px] sm:text-xs font-bold text-neutral-500 truncate">
+                            {card.label}
+                          </div>
+                          <div className="mt-0.5 font-mono text-sm sm:text-xl font-black text-neutral-900 truncate">
+                            {card.value}
+                          </div>
+                          <div
+                            className={`mt-0.5 text-[10px] sm:text-[11px] font-bold truncate ${card.accent}`}
+                          >
+                            {card.sub}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Recent Referred Clients Card (Full Width — No Redundant Ledger Clutter) */}
+                <div
+                  style={lightCard3D}
+                  className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-5 space-y-3.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-extrabold text-neutral-900">
+                      Recent Client Invoices
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("REFERRALS")}
+                      className="btn-3d-pearl inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] font-extrabold cursor-pointer"
+                    >
+                      <span className="icon-3d-orb-light flex h-5 w-5 items-center justify-center rounded-full">
+                        <Eye className="w-3 h-3" />
+                      </span>
+                      <span>See All</span>
+                    </button>
+                  </div>
+
+                  <div className="divide-y divide-neutral-300/70">
+                    {filteredReferrals.slice(0, 5).map((ref: any) => {
+                      const isPaid = ref.status === "PAID_CUSTOMER";
+                      return (
+                        <div
+                          key={ref.id}
+                          className="py-3 flex items-center justify-between gap-2.5"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className={`h-9 w-9 shrink-0 rounded-xl flex items-center justify-center ${
+                                isPaid
+                                  ? "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30"
+                                  : "icon-3d-orb-dark"
+                              }`}
+                            >
+                              {isPaid ? (
+                                <DollarSign className="w-4 h-4" />
+                              ) : (
+                                <Briefcase className="w-4 h-4" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs sm:text-sm font-bold text-neutral-900 truncate">
+                                {ref.businessName}
+                              </div>
+                              <div className="text-[11px] font-medium text-neutral-500 truncate">
+                                {ref.affiliateName} •{" "}
+                                {ref.invoiceTotal > 0
+                                  ? `${currency}${ref.invoiceTotal.toLocaleString()}`
+                                  : "Unbilled"}
+                              </div>
+                            </div>
+                          </div>
+
+                          {isPaid ? (
+                            <span className="shrink-0 rounded-full bg-emerald-500/15 border border-emerald-600/30 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-800">
+                              PAID
+                            </span>
+                          ) : !ref.invoiceNumber ? (
+                            <button
+                              onClick={() => openInvoiceGenerator(ref)}
+                              className="btn-3d-obsidian shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] font-bold cursor-pointer"
+                            >
+                              <span className="icon-3d-orb-dark flex h-5 w-5 items-center justify-center rounded-full">
+                                <FileText className="w-3 h-3" />
+                              </span>
+                              <span>Bill</span>
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => openRecordPayment(ref)}
+                              className="btn-3d-obsidian shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] font-bold cursor-pointer"
+                            >
+                              <span className="icon-3d-orb-dark flex h-5 w-5 items-center justify-center rounded-full">
+                                <CreditCard className="w-3 h-3" />
+                              </span>
+                              <span>Mark Paid</span>
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ===============================================================
+                VIEW 2: CLIENT INVOICES & REFERRALS
+               =============================================================== */}
+            {activeTab === "REFERRALS" && (
+              <div
+                style={lightCard3D}
+                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 divide-y divide-neutral-300/70"
+              >
+                {filteredReferrals.length === 0 ? (
+                  <div className="py-12 text-center text-xs text-neutral-500">
+                    No matching client referrals found.
+                  </div>
+                ) : (
+                  filteredReferrals.map((ref: any) => {
+                    const isPaid = ref.status === "PAID_CUSTOMER";
+                    return (
+                      <div
+                        key={ref.id}
+                        className="py-4 first:pt-1 last:pb-1 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div
+                              className={`mt-0.5 h-10 w-10 shrink-0 rounded-2xl bg-gradient-to-br flex items-center justify-center ${
+                                isPaid
+                                  ? "from-[#34D399] to-[#059669] text-white"
+                                  : ref.invoiceNumber
+                                  ? "icon-3d-orb-dark"
+                                  : "from-[#FBBF24] to-[#D97706] text-neutral-950"
+                              }`}
+                            >
+                              {isPaid ? (
+                                <DollarSign className="w-4 h-4" />
+                              ) : ref.invoiceNumber ? (
+                                <FileText className="w-4 h-4" />
+                              ) : (
+                                <Briefcase className="w-4 h-4" />
+                              )}
+                            </div>
+
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm sm:text-base font-extrabold text-neutral-900">
+                                  {ref.businessName}
+                                </span>
+                                {isPaid ? (
+                                  <span className="rounded-full bg-emerald-500/15 border border-emerald-600/30 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                                    PAID
+                                  </span>
+                                ) : ref.invoiceNumber ? (
+                                  <span className="rounded-full bg-neutral-200 border border-neutral-300 px-2 py-0.5 font-mono text-[10px] font-bold text-neutral-800">
+                                    {ref.invoiceNumber}
+                                  </span>
+                                ) : (
+                                  <span className="rounded-full bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
+                                    NEW LEAD
+                                  </span>
+                                )}
+                              </div>
+
+                              <p className="text-xs text-neutral-600 mt-0.5">
+                                Partner:{" "}
+                                <strong className="text-neutral-900">
+                                  {ref.affiliateName}
+                                </strong>{" "}
+                                <span className="font-mono text-[11px] text-neutral-500">
+                                  ({ref.affiliateCode})
+                                </span>
+                              </p>
+
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs font-mono text-neutral-600">
+                                <span>
+                                  Invoice:{" "}
+                                  <strong className="text-neutral-900">
+                                    {ref.invoiceTotal > 0
+                                      ? `${currency}${ref.invoiceTotal.toLocaleString()}`
+                                      : "Unbilled"}
+                                  </strong>
+                                </span>
+                                <span>
+                                  Commission:{" "}
+                                  <strong
+                                    className={
+                                      isPaid
+                                        ? "text-emerald-700"
+                                        : "text-amber-700"
+                                    }
+                                  >
+                                    {ref.earnedCommission > 0
+                                      ? `+${currency}${ref.earnedCommission.toLocaleString()}`
+                                      : ref.expectedCommission > 0
+                                      ? `${currency}${ref.expectedCommission.toLocaleString()}`
+                                      : `${settings.defaultCommissionRate}%`}
+                                  </strong>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="shrink-0">
+                            {isPaid ? (
+                              <span className="h-6 w-6 rounded-full bg-emerald-500/20 border border-emerald-600/40 flex items-center justify-center">
+                                <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+                              </span>
+                            ) : (
+                              <span className="h-6 w-6 rounded-full border border-neutral-300 bg-white/70 flex items-center justify-center text-neutral-500">
+                                <Clock className="w-3 h-3" />
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* 3D Icon Action Buttons Strip */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {!ref.invoiceNumber && (
+                            <button
+                              onClick={() => openInvoiceGenerator(ref)}
+                              className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-extrabold cursor-pointer"
+                            >
+                              <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                                <FileText className="w-3.5 h-3.5" />
+                              </span>
+                              <span>Create Invoice</span>
+                            </button>
+                          )}
+
+                          {ref.invoiceNumber && (
+                            <>
+                              <Link
+                                href={`/invoice/${ref.invoiceNumber}`}
+                                className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold"
+                              >
+                                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                                  <ArrowUpRight className="w-3.5 h-3.5" />
+                                </span>
+                                <span>Open Invoice</span>
+                              </Link>
+
+                              <button
+                                onClick={() => copyWhatsAppInvoiceMessage(ref)}
+                                className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold cursor-pointer"
+                              >
+                                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                                  {copiedId === ref.id ? (
+                                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                  ) : (
+                                    <Copy className="w-3.5 h-3.5" />
+                                  )}
+                                </span>
+                                <span>
+                                  {copiedId === ref.id
+                                    ? "Copied!"
+                                    : "Copy Invoice"}
+                                </span>
+                              </button>
+                            </>
+                          )}
+
+                          {!isPaid && (
+                            <button
+                              onClick={() => openRecordPayment(ref)}
+                              className="btn-3d-obsidian inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-extrabold cursor-pointer"
+                            >
+                              <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
+                                <CreditCard className="w-3.5 h-3.5" />
+                              </span>
+                              <span>
+                                Mark Paid ({settings.defaultCommissionRate}%)
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+
+            {/* ===============================================================
+                VIEW 3: PARTNER BANK WITHDRAWALS
+               =============================================================== */}
+            {activeTab === "WITHDRAWALS" && (
+              <div
+                style={lightCard3D}
+                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 space-y-4"
+              >
+                <div className="rounded-2xl border border-neutral-300/80 bg-white/75 p-3.5 text-xs text-neutral-700 leading-relaxed">
+                  <strong className="text-neutral-900">
+                    Direct Bank Payouts:
+                  </strong>{" "}
+                  1. Copy partner&apos;s account number → 2. Transfer from
+                  company bank app → 3. Tap{" "}
+                  <strong className="text-emerald-700">
+                    Confirm Transferred
+                  </strong>
+                  .
+                </div>
+
+                {filteredWithdrawals.length === 0 ? (
+                  <div className="py-12 text-center space-y-2">
+                    <Landmark className="w-7 h-7 text-neutral-400 mx-auto" />
+                    <div className="text-sm font-bold text-neutral-900">
+                      No Withdrawal Requests
+                    </div>
+                    <p className="text-xs text-neutral-500">
+                      Partner payout requests appear here once submitted.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-neutral-300/70">
+                    {filteredWithdrawals.map((w: any) => (
+                      <div key={w.id} className="py-4 space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="icon-3d-orb-dark h-10 w-10 shrink-0 rounded-2xl flex items-center justify-center">
+                              <Landmark className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-sm font-extrabold text-neutral-900 truncate">
+                                {w.affiliateName}
+                              </div>
+                              <div className="text-xs font-mono text-neutral-600 truncate">
+                                {w.bankName} • {w.accountNumber} ({w.accountName})
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <div className="font-mono text-base sm:text-lg font-black text-neutral-900">
+                              {currency}
+                              {w.amount.toLocaleString()}
+                            </div>
+                            <div className="text-[10px] font-mono text-neutral-500">
+                              {new Date(w.createdAt).toLocaleDateString()}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(w.accountNumber);
+                              setCopiedId(`acc_${w.id}`);
+                              setTimeout(() => setCopiedId(""), 2500);
+                            }}
+                            className="btn-3d-pearl inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 font-mono text-xs font-extrabold cursor-pointer"
+                          >
+                            <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                              {copiedId === `acc_${w.id}` ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </span>
+                            <span>
+                              {copiedId === `acc_${w.id}`
+                                ? "Copied!"
+                                : `Copy ${w.accountNumber}`}
+                            </span>
+                          </button>
+
+                          {w.status === "PENDING" ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                onClick={() =>
+                                  handleProcessWithdrawal(
+                                    w.id,
+                                    "APPROVED_PAID"
+                                  )
+                                }
+                                disabled={submitting}
+                                className="btn-3d-emerald inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 text-xs font-black cursor-pointer"
+                              >
+                                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                                </span>
+                                <span>Confirm Transferred</span>
+                              </button>
+                              <button
+                                onClick={() =>
+                                  handleProcessWithdrawal(w.id, "REJECTED")
+                                }
+                                disabled={submitting}
+                                className="btn-3d-pearl inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-bold cursor-pointer"
+                              >
+                                <span className="icon-3d-orb-light flex h-6 w-6 items-center justify-center rounded-full">
+                                  <Ban className="w-3.5 h-3.5 text-red-600" />
+                                </span>
+                                <span>Reject</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <span
+                              className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold ${
+                                w.status === "APPROVED_PAID"
+                                  ? "bg-emerald-500/15 text-emerald-800 border border-emerald-600/30"
+                                  : "bg-neutral-200 text-neutral-600"
+                              }`}
+                            >
+                              {w.status === "APPROVED_PAID"
+                                ? "✓ SETTLED"
+                                : "REJECTED"}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ===============================================================
+                VIEW 4: REGISTERED PARTNERS
+               =============================================================== */}
+            {activeTab === "AFFILIATES" && (
+              <div
+                style={lightCard3D}
+                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 divide-y divide-neutral-300/70"
+              >
+                {filteredAffiliates.length === 0 ? (
+                  <div className="py-12 text-center text-xs text-neutral-500">
+                    No matching partners found.
+                  </div>
+                ) : (
+                  filteredAffiliates.map((aff: any) => {
+                    const isGreen =
+                      aff.summary.thresholdProgressPercent >= 50;
+                    return (
+                      <div
+                        key={aff.id}
+                        className="py-4 first:pt-1 last:pb-1 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="icon-3d-orb-dark h-10 w-10 shrink-0 rounded-2xl flex items-center justify-center">
+                              <Users className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-sm font-extrabold text-neutral-900 truncate">
+                                {aff.name}
+                              </div>
+                              <div className="text-xs text-neutral-600 truncate">
+                                Code:{" "}
+                                <strong className="font-mono text-neutral-900">
+                                  {aff.referralCode}
+                                </strong>{" "}
+                                • {aff.commissionRate}% •{" "}
+                                {aff.bankName || "No bank yet"}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <div className="font-mono text-sm sm:text-base font-black text-neutral-900">
+                              {currency}
+                              {aff.summary.availableBalance.toLocaleString()}
+                            </div>
+                            <div
+                              className={`text-[10px] font-mono font-bold ${
+                                aff.summary.canWithdraw
+                                  ? "text-emerald-700"
+                                  : "text-neutral-500"
+                              }`}
+                            >
+                              {aff.summary.canWithdraw
+                                ? "✓ Unlocked"
+                                : `${aff.summary.thresholdProgressPercent}%`}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="h-2 w-full rounded-full bg-neutral-300 overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-500 ${
+                              isGreen ? "bg-emerald-600" : "bg-amber-500"
+                            }`}
+                            style={{
+                              width: `${aff.summary.thresholdProgressPercent}%`,
+                            }}
+                          />
+                        </div>
+
+                        {/* Partner Tier & Approval Controls */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {(
+                              [
+                                { id: "REFERRAL", label: "01 Referral" },
+                                { id: "PROFESSIONAL", label: "02 Professional" },
+                                { id: "STRATEGIC", label: "03 Strategic" },
+                              ] as const
+                            ).map((t) => {
+                              const currentTier = aff.partnerTier || "REFERRAL";
+                              const selected = currentTier === t.id;
+                              return (
+                                <button
+                                  key={t.id}
+                                  type="button"
+                                  disabled={submitting}
+                                  onClick={() =>
+                                    handleUpdatePartner(aff.id, {
+                                      partnerTier: t.id,
+                                    })
+                                  }
+                                  className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold cursor-pointer ${
+                                    selected
+                                      ? "btn-3d-obsidian"
+                                      : "btn-3d-pearl opacity-80 hover:opacity-100"
+                                  }`}
+                                >
+                                  {t.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() =>
+                              handleUpdatePartner(aff.id, {
+                                approvalStatus:
+                                  aff.approvalStatus === "SUSPENDED"
+                                    ? "APPROVED"
+                                    : "SUSPENDED",
+                              })
+                            }
+                            className={`rounded-full px-3 py-1 text-[10px] font-extrabold cursor-pointer ${
+                              aff.approvalStatus === "SUSPENDED"
+                                ? "btn-3d-emerald"
+                                : "btn-3d-pearl"
+                            }`}
+                          >
+                            {aff.approvalStatus === "SUSPENDED"
+                              ? "Approve Partner"
+                              : "Verified ✓"}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+
+            {/* ===============================================================
+                VIEW 5: PLATFORM SETTINGS
+               =============================================================== */}
+            {activeTab === "SETTINGS" && (
+              <div
+                style={lightCard3D}
+                className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6"
+              >
+                <form onSubmit={handleSaveSettings} className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                      <label className="block text-xs font-bold text-neutral-600 mb-1">
+                        Default Commission (%)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={commissionRate}
+                        onChange={(e) =>
+                          setCommissionRate(Number(e.target.value))
+                        }
+                        className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-neutral-600 mb-1">
+                        Min. Payout ({currencySymbol})
+                      </label>
+                      <input
+                        type="number"
+                        value={minThreshold}
+                        onChange={(e) =>
+                          setMinThreshold(Number(e.target.value))
+                        }
+                        className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                      />
+                      <div className="flex items-center gap-1.5 mt-2">
+                        {[20000, 25000, 50000].map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => setMinThreshold(preset)}
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold cursor-pointer ${
+                              minThreshold === preset
+                                ? "btn-3d-obsidian"
+                                : "btn-3d-pearl"
+                            }`}
+                          >
+                            {currencySymbol}
+                            {(preset / 1000).toFixed(0)}k
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-neutral-600 mb-1">
+                        Currency
+                      </label>
+                      <select
+                        value={currencySymbol}
+                        onChange={(e) => setCurrencySymbol(e.target.value)}
+                        className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                      >
+                        <option value="₦">₦ (NGN)</option>
+                        <option value="$">$ (USD)</option>
+                        <option value="£">£ (GBP)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-neutral-600 mb-1">
+                      Company WhatsApp Number
+                    </label>
+                    <input
+                      type="text"
+                      value={companyWhatsapp}
+                      onChange={(e) => setCompanyWhatsapp(e.target.value)}
+                      className="w-full sm:max-w-sm rounded-xl border border-neutral-300 bg-white px-4 py-2.5 font-mono text-xs font-semibold text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-3d-obsidian w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full pl-2 pr-6 py-2.5 text-xs font-extrabold cursor-pointer"
+                  >
+                    <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-full">
+                      <Save className="w-3.5 h-3.5" />
+                    </span>
+                    <span>
+                      {submitting ? "Saving..." : "Save Platform Settings"}
+                    </span>
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
-        </div>
-
-        {/* 4 EASY NAVIGATION TABS */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-          <button
-            onClick={() => setActiveTab("REFERRALS")}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold transition ${
-              activeTab === "REFERRALS"
-                ? "bg-white text-black shadow"
-                : "border border-white/10 bg-black text-neutral-400 hover:text-white"
-            }`}
-          >
-            <FileText className="w-4 h-4" />
-            <span>1. Client Invoices ({referrals.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("WITHDRAWALS")}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold transition ${
-              activeTab === "WITHDRAWALS"
-                ? "bg-white text-black shadow"
-                : "border border-white/10 bg-black text-neutral-400 hover:text-white"
-            }`}
-          >
-            <Landmark className="w-4 h-4" />
-            <span>2. Withdrawals ({withdrawals.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("AFFILIATES")}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold transition ${
-              activeTab === "AFFILIATES"
-                ? "bg-white text-black shadow"
-                : "border border-white/10 bg-black text-neutral-400 hover:text-white"
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>3. Affiliates ({affiliatesWithSummary.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("SETTINGS")}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold transition ${
-              activeTab === "SETTINGS"
-                ? "bg-white text-black shadow"
-                : "border border-white/10 bg-black text-neutral-400 hover:text-white"
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-            <span>4. Settings</span>
-          </button>
         </div>
       </div>
 
-      {/* TAB 1: REFERRED CLIENTS & INVOICES (CLEAN ROW LIST) */}
-      {activeTab === "REFERRALS" && (
-        <div className="space-y-3">
-          {referrals.map((ref: any) => {
-            const isPaid = ref.status === "PAID_CUSTOMER";
+      {/* =====================================================================
+          NATIVE MOBILE 3D BOTTOM NAVIGATION DOCK (MATCHING DARK SIDEBAR)
+         ===================================================================== */}
+      <nav
+        aria-label="Admin mobile navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-[#141720]/95 backdrop-blur-xl px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgba(0,0,0,0.45)]"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1.5">
+          {sidebarNav.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
             return (
-              <div
-                key={ref.id}
-                className="rounded-3xl border border-white/10 bg-[#111113] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5"
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`relative flex flex-col items-center justify-center gap-1 rounded-2xl py-1.5 px-1 transition cursor-pointer ${
+                  active ? "btn-3d-pearl" : "text-neutral-300 hover:text-white"
+                }`}
               >
-                {/* Left: Client & Who Referred Them */}
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-base font-bold text-white">
-                      {ref.businessName}
-                    </span>
-                    {isPaid ? (
-                      <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-400">
-                        PAID CUSTOMER
-                      </span>
-                    ) : ref.invoiceNumber ? (
-                      <span className="rounded-full bg-amber-400/20 border border-amber-400/40 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-300">
-                        INVOICE SENT ({ref.invoiceNumber})
-                      </span>
-                    ) : (
-                      <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-neutral-300">
-                        NEW WHATSAPP LEAD
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="text-xs text-neutral-400">
-                    Referred by:{" "}
-                    <strong className="text-white">{ref.affiliateName}</strong>{" "}
-                    <span className="font-mono text-neutral-300">
-                      (Code: {ref.affiliateCode})
-                    </span>
-                  </div>
-
-                  {/* Invoice & 10% Commission Breakdown */}
-                  <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
-                    <div>
-                      <span className="text-neutral-500">Client Invoice: </span>
-                      <strong className="font-mono text-white">
-                        {ref.invoiceTotal > 0
-                          ? `${currency}${ref.invoiceTotal.toLocaleString()}`
-                          : "Not created yet"}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span className="text-neutral-500">
-                        Affiliate {settings.defaultCommissionRate}% Commission:{" "}
-                      </span>
-                      <strong
-                        className={`font-mono ${
-                          isPaid ? "text-emerald-400" : "text-white"
-                        }`}
-                      >
-                        {ref.earnedCommission > 0
-                          ? `+${currency}${ref.earnedCommission.toLocaleString()} (Credited)`
-                          : ref.expectedCommission > 0
-                          ? `${currency}${ref.expectedCommission.toLocaleString()} (Waiting for payment)`
-                          : `${settings.defaultCommissionRate}% once billed`}
-                      </strong>
-                    </div>
-
-                    {ref.invoiceNumber && (
-                      <Link
-                        href={`/invoice/${ref.invoiceNumber}`}
-                        className="inline-flex items-center gap-1 font-mono text-xs text-white underline"
-                      >
-                        <span>View Invoice</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right: Clear Step-by-Step Buttons */}
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {!ref.invoiceNumber && (
-                    <button
-                      onClick={() => openInvoiceGenerator(ref)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-neutral-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-neutral-800 transition"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>Create Invoice</span>
-                    </button>
-                  )}
-
-                  {ref.invoiceNumber && (
-                    <button
-                      onClick={() => copyWhatsAppInvoiceMessage(ref)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-black px-3.5 py-2.5 text-xs font-semibold text-neutral-300 hover:text-white transition"
-                    >
-                      {copiedId === ref.id ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy Invoice</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-
-                  {!isPaid && (
-                    <button
-                      onClick={() => openRecordPayment(ref)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-black text-black hover:bg-neutral-200 transition shadow"
-                    >
-                      <CreditCard className="w-3.5 h-3.5" />
-                      <span>Step 2: Mark Paid (Credit {settings.defaultCommissionRate}%)</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* TAB 2: AFFILIATE BANK WITHDRAWALS (ZERO-FEE DIRECT BANK TRANSFER WORKFLOW) */}
-      {activeTab === "WITHDRAWALS" && (
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-black p-4 text-xs text-neutral-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <strong className="text-white">How Zero-Fee Payouts Work:</strong>{" "}
-              1. Copy the affiliate&apos;s bank account number below → 2. Transfer
-              the amount from your company bank app → 3. Click{" "}
-              <strong className="text-white">&ldquo;Confirm Transferred&rdquo;</strong> to
-              update their dashboard.
-            </div>
-          </div>
-
-          {withdrawals.length === 0 ? (
-            <div className="rounded-3xl border border-white/10 bg-[#111113] p-10 text-center space-y-2">
-              <Landmark className="w-8 h-8 text-neutral-500 mx-auto" />
-              <div className="text-sm font-bold text-white">
-                No Bank Withdrawal Requests Yet
-              </div>
-              <p className="text-xs text-neutral-400">
-                When an affiliate reaches {currency}
-                {settings.minWithdrawalAmount.toLocaleString()} and clicks
-                Withdraw, their bank account details and payout button will
-                appear here.
-              </p>
-            </div>
-          ) : (
-            withdrawals.map((w: any) => (
-              <div
-                key={w.id}
-                className="rounded-3xl border border-white/10 bg-[#111113] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
-              >
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-bold text-white">
-                      {w.affiliateName}
-                    </span>
-                    <span className="font-mono text-xs text-neutral-400">
-                      ({w.reference})
-                    </span>
-                    <span className="text-xs text-neutral-500">
-                      • {new Date(w.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-
-                  {/* Bank Details Box with 1-Click Copy Account Number */}
-                  <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-black px-4 py-2.5 text-xs">
-                    <div>
-                      <span className="text-neutral-400">Bank: </span>
-                      <strong className="text-white">{w.bankName}</strong>
-                    </div>
-                    <div>
-                      <span className="text-neutral-400">Account No: </span>
-                      <strong className="font-mono text-sm text-white">
-                        {w.accountNumber}
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="text-neutral-400">Name: </span>
-                      <strong className="font-mono text-white">
-                        {w.accountName}
-                      </strong>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(w.accountNumber);
-                        setCopiedId(`acc_${w.id}`);
-                        setTimeout(() => setCopiedId(""), 2500);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-neutral-900 px-2.5 py-1 font-mono text-[11px] font-bold text-white hover:bg-white hover:text-black transition"
-                    >
-                      {copiedId === `acc_${w.id}` ? (
-                        <>
-                          <Check className="w-3 h-3" />
-                          <span>Account No Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3 h-3" />
-                          <span>Copy Account No</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4">
-                  <div className="lg:text-right">
-                    <div className="text-[10px] font-mono uppercase text-neutral-400">
-                      Amount to Transfer
-                    </div>
-                    <div className="font-mono text-2xl font-black text-white">
-                      {currency}
-                      {w.amount.toLocaleString()}
-                    </div>
-                  </div>
-
-                  {w.status === "PENDING" ? (
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() =>
-                          handleProcessWithdrawal(w.id, "APPROVED_PAID")
-                        }
-                        disabled={submitting}
-                        className="rounded-xl bg-emerald-500 px-4 py-3 text-xs font-black text-black hover:bg-emerald-400 transition shadow"
-                      >
-                        ✓ Confirm Transferred
-                      </button>
-                      <button
-                        onClick={() =>
-                          handleProcessWithdrawal(w.id, "REJECTED")
-                        }
-                        disabled={submitting}
-                        className="rounded-xl border border-white/15 px-3 py-3 text-xs font-bold text-neutral-300 hover:text-white"
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  ) : (
-                    <span
-                      className={`rounded-xl px-3.5 py-2 font-mono text-xs font-bold ${
-                        w.status === "APPROVED_PAID"
-                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                          : "bg-white/10 text-neutral-400"
-                      }`}
-                    >
-                      {w.status === "APPROVED_PAID"
-                        ? "✓ TRANSFERRED TO BANK"
-                        : "REJECTED"}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: REGISTERED AFFILIATES */}
-      {activeTab === "AFFILIATES" && (
-        <div className="space-y-3">
-          {affiliatesWithSummary.map((aff: any) => {
-            const isGreen = aff.summary.thresholdProgressPercent >= 50;
-            return (
-              <div
-                key={aff.id}
-                className="rounded-3xl border border-white/10 bg-[#111113] p-5 sm:p-6 space-y-3"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                  <div>
-                    <div className="text-base font-bold text-white">
-                      {aff.name}
-                    </div>
-                    <div className="text-xs text-neutral-400">
-                      Referral Code:{" "}
-                      <strong className="font-mono text-white">
-                        {aff.referralCode}
-                      </strong>{" "}
-                      • Commission Rate:{" "}
-                      <strong className="text-white">
-                        {aff.commissionRate}%
-                      </strong>{" "}
-                      • Bank:{" "}
-                      {aff.bankName
-                        ? `${aff.bankName} (${aff.accountNumber})`
-                        : "Not set"}
-                    </div>
-                  </div>
-
-                  <div className="sm:text-right">
-                    <div className="font-mono text-xl font-black text-white">
-                      Balance: {currency}
-                      {aff.summary.availableBalance.toLocaleString()}
-                    </div>
-                    <div
-                      className={`text-xs font-mono font-bold ${
-                        aff.summary.canWithdraw
-                          ? "text-emerald-400"
-                          : "text-neutral-400"
-                      }`}
-                    >
-                      {aff.summary.canWithdraw
-                        ? "✓ Eligible to Withdraw"
-                        : `Locked (Needs ${currency}${aff.summary.amountRemainingToUnlock.toLocaleString()} more)`}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Progress Bar (Gold under 50%, Green 50% and above) */}
-                <div className="h-2 w-full rounded-full bg-black overflow-hidden">
-                  <div
-                    className={`h-full ${
-                      isGreen ? "bg-emerald-500" : "bg-amber-400"
-                    }`}
-                    style={{
-                      width: `${aff.summary.thresholdProgressPercent}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* TAB 4: PLATFORM SETTINGS */}
-      {activeTab === "SETTINGS" && (
-        <div className="rounded-3xl border border-white/10 bg-[#111113] p-6 space-y-5">
-          <h2 className="text-base font-bold text-white">
-            Commission Rate, Withdrawal Threshold & Bank Details
-          </h2>
-          <form onSubmit={handleSaveSettings} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label className="block text-xs text-neutral-400 mb-1">
-                  Affiliate Commission (%)
-                </label>
-                <input
-                  type="number"
-                  value={commissionRate}
-                  onChange={(e) => setCommissionRate(Number(e.target.value))}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-3 font-mono font-bold text-white"
+                <Icon
+                  className={`w-4 h-4 ${
+                    active ? "text-neutral-900 stroke-[2.4]" : "stroke-[2]"
+                  }`}
                 />
-              </div>
-              <div>
-                <label className="block text-xs text-neutral-400 mb-1">
-                  Minimum Withdrawal ({currencySymbol})
-                </label>
-                <input
-                  type="number"
-                  value={minThreshold}
-                  onChange={(e) => setMinThreshold(Number(e.target.value))}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-3 font-mono font-bold text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-neutral-400 mb-1">
-                  Currency
-                </label>
-                <select
-                  value={currencySymbol}
-                  onChange={(e) => setCurrencySymbol(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-3 font-mono text-white"
+                <span
+                  className={`text-[9px] leading-none tracking-tight truncate max-w-full ${
+                    active ? "font-extrabold text-neutral-900" : "font-semibold"
+                  }`}
                 >
-                  <option value="₦">₦ (NGN)</option>
-                  <option value="$">$ (USD)</option>
-                  <option value="£">£ (GBP)</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs text-neutral-400 mb-1">
-                  Company WhatsApp Number
-                </label>
-                <input
-                  type="text"
-                  value={companyWhatsapp}
-                  onChange={(e) => setCompanyWhatsapp(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-2.5 font-mono text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-neutral-400 mb-1">
-                  Company Bank Name (Shown on Client Invoices)
-                </label>
-                <input
-                  type="text"
-                  value={companyBankName}
-                  onChange={(e) => setCompanyBankName(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-2.5 text-xs text-white"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs text-neutral-400 mb-1">
-                  Company Account Number
-                </label>
-                <input
-                  type="text"
-                  value={companyAccountNumber}
-                  onChange={(e) => setCompanyAccountNumber(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-2.5 font-mono text-xs text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-neutral-400 mb-1">
-                  Company Account Name
-                </label>
-                <input
-                  type="text"
-                  value={companyAccountName}
-                  onChange={(e) => setCompanyAccountName(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-2.5 font-mono text-xs text-white"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-white px-6 py-3 text-xs font-black text-black hover:bg-neutral-200 transition"
-            >
-              Save Settings
-            </button>
-          </form>
+                  {item.shortLabel}
+                </span>
+                {item.badge !== undefined && !active && (
+                  <span className="absolute top-1 right-1.5 h-2 w-2 rounded-full bg-[#F59E0B]" />
+                )}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </nav>
 
       {/* MODAL A: STEP 1 — CREATE CLIENT INVOICE */}
       {invoiceTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#111113] p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-white">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+          <div
+            style={lightCard3D}
+            className="w-full sm:max-w-md rounded-t-[30px] sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 max-h-[92dvh] overflow-y-auto text-neutral-900"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-base font-extrabold text-neutral-900">
                   Step 1: Create Client Invoice
                 </h3>
-                <p className="text-xs text-neutral-400">
-                  Client: {invoiceTarget.businessName} (Referred by{" "}
-                  {invoiceTarget.affiliateName})
+                <p className="text-xs text-neutral-600 truncate">
+                  {invoiceTarget.businessName} (Ref: {invoiceTarget.affiliateName})
                 </p>
               </div>
-              <button onClick={() => setInvoiceTarget(null)}>
-                <X className="w-5 h-5 text-neutral-400" />
+              <button
+                onClick={() => setInvoiceTarget(null)}
+                aria-label="Close modal"
+                className="btn-3d-pearl flex h-9 w-9 shrink-0 items-center justify-center rounded-full cursor-pointer"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleGenerateInvoice} className="space-y-3.5">
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">
+                <label className="block text-xs font-bold text-neutral-600 mb-1">
                   What is the client buying? *
                 </label>
                 <input
@@ -832,13 +1510,13 @@ export default function AdminPortalPage() {
                   required
                   value={itemDesc}
                   onChange={(e) => setItemDesc(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-3 text-sm text-white"
+                  className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-medium text-neutral-900 focus:border-neutral-900 focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-neutral-400 mb-1">
+                  <label className="block text-xs font-bold text-neutral-600 mb-1">
                     Quantity *
                   </label>
                   <input
@@ -847,11 +1525,11 @@ export default function AdminPortalPage() {
                     min={1}
                     value={itemQty}
                     onChange={(e) => setItemQty(Number(e.target.value))}
-                    className="w-full rounded-xl border border-white/15 bg-black px-4 py-3 font-mono text-sm text-white"
+                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-neutral-400 mb-1">
+                  <label className="block text-xs font-bold text-neutral-600 mb-1">
                     Price ({currency}) *
                   </label>
                   <input
@@ -860,29 +1538,80 @@ export default function AdminPortalPage() {
                     min={1000}
                     value={itemUnitPrice}
                     onChange={(e) => setItemUnitPrice(Number(e.target.value))}
-                    className="w-full rounded-xl border border-white/15 bg-black px-4 py-3 font-mono text-sm text-white"
+                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-black p-4 space-y-1.5 text-xs">
+              {/* Product Margin Tier Commission Selector */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-neutral-600">
+                  Product Category Commission Rate *
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: "STANDARD", label: "Standard (5%)", rate: 5 },
+                      { id: "PREMIUM", label: "Premium NFC (7%)", rate: 7 },
+                      { id: "HIGH_MARGIN", label: "Luxury Metal (10%)", rate: 10 },
+                      { id: "CUSTOM", label: "Custom Deal %", rate: invoiceCommissionRate },
+                    ] as const
+                  ).map((tier) => (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => {
+                        setInvoiceCategory(tier.id);
+                        if (tier.id !== "CUSTOM") {
+                          setInvoiceCommissionRate(tier.rate);
+                        }
+                      }}
+                      className={`rounded-xl px-3 py-2 text-[11px] font-extrabold cursor-pointer ${
+                        invoiceCategory === tier.id
+                          ? "btn-3d-obsidian"
+                          : "btn-3d-pearl"
+                      }`}
+                    >
+                      {tier.label}
+                    </button>
+                  ))}
+                </div>
+                {invoiceCategory === "CUSTOM" && (
+                  <input
+                    type="number"
+                    step="0.5"
+                    min={0}
+                    max={30}
+                    value={invoiceCommissionRate}
+                    onChange={(e) =>
+                      setInvoiceCommissionRate(Number(e.target.value))
+                    }
+                    placeholder="Custom %"
+                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                  />
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-neutral-300 bg-white/80 p-4 space-y-1.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-neutral-400">Total Client Invoice:</span>
-                  <span className="font-mono font-bold text-white">
+                  <span className="font-medium text-neutral-600">
+                    Total Client Invoice:
+                  </span>
+                  <span className="font-mono font-bold text-neutral-900">
                     {currency}
                     {(Number(itemQty) * Number(itemUnitPrice)).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-neutral-400">
-                    Affiliate&apos;s {settings.defaultCommissionRate}% Commission:
+                  <span className="font-medium text-neutral-600">
+                    Partner&apos;s {invoiceCommissionRate}% Commission:
                   </span>
-                  <span className="font-mono font-black text-emerald-400">
+                  <span className="font-mono font-black text-emerald-700">
                     {currency}
                     {Math.round(
                       (Number(itemQty) *
                         Number(itemUnitPrice) *
-                        settings.defaultCommissionRate) /
+                        Number(invoiceCommissionRate)) /
                         100
                     ).toLocaleString()}
                   </span>
@@ -892,9 +1621,14 @@ export default function AdminPortalPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-xl bg-white py-3.5 text-xs font-black text-black"
+                className="btn-3d-obsidian w-full inline-flex items-center justify-center gap-2.5 rounded-full py-3 px-5 text-xs font-extrabold cursor-pointer"
               >
-                {submitting ? "Creating Invoice..." : "Create Invoice"}
+                <span className="icon-3d-orb-dark flex h-7 w-7 items-center justify-center rounded-full">
+                  <FileText className="w-3.5 h-3.5" />
+                </span>
+                <span>
+                  {submitting ? "Creating Invoice..." : "Create Invoice"}
+                </span>
               </button>
             </form>
           </div>
@@ -903,25 +1637,32 @@ export default function AdminPortalPage() {
 
       {/* MODAL B: STEP 2 — MARK CLIENT INVOICE AS PAID */}
       {paymentTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#111113] p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-white">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+          <div
+            style={lightCard3D}
+            className="w-full sm:max-w-md rounded-t-[30px] sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 max-h-[92dvh] overflow-y-auto text-neutral-900"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-base font-extrabold text-neutral-900">
                   Step 2: Confirm Client Payment
                 </h3>
-                <p className="text-xs text-neutral-400">
+                <p className="text-xs text-neutral-600 truncate">
                   {paymentTarget.businessName}
                 </p>
               </div>
-              <button onClick={() => setPaymentTarget(null)}>
-                <X className="w-5 h-5 text-neutral-400" />
+              <button
+                onClick={() => setPaymentTarget(null)}
+                aria-label="Close modal"
+                className="btn-3d-pearl flex h-9 w-9 shrink-0 items-center justify-center rounded-full cursor-pointer"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleRecordPayment} className="space-y-4">
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">
+                <label className="block text-xs font-bold text-neutral-600 mb-1">
                   Amount Paid by Client ({currency}) *
                 </label>
                 <input
@@ -930,22 +1671,24 @@ export default function AdminPortalPage() {
                   min={1000}
                   value={payAmount}
                   onChange={(e) => setPayAmount(Number(e.target.value))}
-                  className="w-full rounded-xl border border-white/15 bg-black px-4 py-3 text-lg font-mono font-black text-white"
+                  className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-lg font-mono font-black text-neutral-900 focus:border-neutral-900 focus:outline-none"
                 />
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-black p-4 space-y-1.5 text-xs">
+              <div className="rounded-2xl border border-neutral-300 bg-white/80 p-4 space-y-1.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-neutral-400">Affiliate Credited:</span>
-                  <span className="font-bold text-white">
+                  <span className="font-medium text-neutral-600">
+                    Affiliate Credited:
+                  </span>
+                  <span className="font-bold text-neutral-900">
                     {paymentTarget.affiliateName}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-neutral-400">
+                  <span className="font-medium text-neutral-600">
                     {settings.defaultCommissionRate}% Added to Their Balance:
                   </span>
-                  <span className="font-mono text-sm font-black text-emerald-400">
+                  <span className="font-mono text-sm font-black text-emerald-700">
                     +{currency}
                     {Math.round(
                       (Number(payAmount) * settings.defaultCommissionRate) / 100
@@ -957,11 +1700,16 @@ export default function AdminPortalPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-xl bg-white py-3.5 text-xs font-black text-black"
+                className="btn-3d-emerald w-full inline-flex items-center justify-center gap-2.5 rounded-full py-3 px-5 text-xs font-black cursor-pointer"
               >
-                {submitting
-                  ? "Confirming..."
-                  : `Confirm Paid & Credit ${settings.defaultCommissionRate}% to Affiliate`}
+                <span className="icon-3d-orb-light flex h-7 w-7 items-center justify-center rounded-full">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                </span>
+                <span>
+                  {submitting
+                    ? "Confirming..."
+                    : `Confirm Paid & Credit ${settings.defaultCommissionRate}%`}
+                </span>
               </button>
             </form>
           </div>

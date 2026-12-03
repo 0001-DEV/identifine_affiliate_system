@@ -120,6 +120,9 @@ export async function POST(req: NextRequest) {
         role: "AFFILIATE",
         referralCode,
         commissionRate: db.settings.defaultCommissionRate,
+        partnerTier: "REFERRAL",
+        approvalStatus: "APPROVED",
+        profession: body.profession?.trim() || "",
         bankName: bankName?.trim() || "",
         accountNumber: accountNumber?.trim() || "",
         accountName: accountName?.trim() || name.trim().toUpperCase(),
@@ -206,6 +209,32 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      // First-Introducer Attribution Lock (90-Day Protection against duplicate partner claims)
+      const normalizedBiz = businessName.trim().toLowerCase();
+      const normalizedPhone = (contactPhone || "").replace(/\D/g, "");
+      const ninetyDaysMs = 90 * 24 * 60 * 60 * 1000;
+      const existingAttribution = db.referrals.find((r) => {
+        if (r.status === "CANCELLED") return false;
+        const ageMs = Date.now() - new Date(r.createdAt).getTime();
+        if (ageMs > ninetyDaysMs) return false;
+        const sameBiz = r.businessName.trim().toLowerCase() === normalizedBiz;
+        const existingPhone = (r.contactPhone || "").replace(/\D/g, "");
+        const samePhone =
+          normalizedPhone.length >= 8 &&
+          existingPhone.length >= 8 &&
+          existingPhone === normalizedPhone;
+        return (sameBiz || samePhone) && r.affiliateId !== targetAffiliate.id;
+      });
+
+      if (existingAttribution) {
+        return NextResponse.json(
+          {
+            error: `Attribution Protected: "${existingAttribution.businessName}" was already introduced by another partner within the 90-day attribution window.`,
+          },
+          { status: 409 }
+        );
+      }
+
       const newReferral: Referral = {
         id: `ref_${Date.now()}`,
         affiliateId: targetAffiliate.id,
@@ -241,11 +270,20 @@ export async function POST(req: NextRequest) {
 
     // 5. ADMIN: GENERATE OR UPDATE OFFICIAL CLIENT INVOICE
     if (action === "GENERATE_INVOICE") {
-      const { referralId, items, invoiceDueDate, notes } = body as {
+      const {
+        referralId,
+        items,
+        invoiceDueDate,
+        notes,
+        appliedCommissionRate,
+        productCategory,
+      } = body as {
         referralId: string;
         items: InvoiceItem[];
         invoiceDueDate?: string;
         notes?: string;
+        appliedCommissionRate?: number;
+        productCategory?: "STANDARD" | "PREMIUM" | "HIGH_MARGIN" | "CUSTOM";
       };
 
       const referral = db.referrals.find((r) => r.id === referralId);
@@ -255,7 +293,9 @@ export async function POST(req: NextRequest) {
 
       const affiliate = db.users.find((u) => u.id === referral.affiliateId);
       const commissionRate =
-        affiliate?.commissionRate ?? db.settings.defaultCommissionRate;
+        appliedCommissionRate !== undefined && Number(appliedCommissionRate) >= 0
+          ? Number(appliedCommissionRate)
+          : affiliate?.commissionRate ?? db.settings.defaultCommissionRate;
 
       const validItems = (items || []).filter(
         (it) => it.description && Number(it.unitPrice) > 0
@@ -290,6 +330,10 @@ export async function POST(req: NextRequest) {
         unitPrice: Number(it.unitPrice),
       }));
       referral.invoiceTotal = invoiceTotal;
+      referral.appliedCommissionRate = commissionRate;
+      if (productCategory) {
+        referral.productCategory = productCategory;
+      }
       referral.expectedCommission = Math.round(
         (invoiceTotal * commissionRate) / 100
       );
@@ -338,7 +382,9 @@ export async function POST(req: NextRequest) {
 
       const affiliate = db.users.find((u) => u.id === referral.affiliateId);
       const commissionRate =
-        affiliate?.commissionRate ?? db.settings.defaultCommissionRate;
+        referral.appliedCommissionRate ??
+        affiliate?.commissionRate ??
+        db.settings.defaultCommissionRate;
 
       // If no invoice existed yet, create one automatically for this payment amount
       if (!referral.invoiceNumber || referral.invoiceTotal <= 0) {
@@ -532,7 +578,36 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ settings: db.settings });
     }
 
-    // 10. RESET DEMO DATA
+    // 10. ADMIN: UPDATE PARTNER TIER & APPROVAL STATUS
+    if (action === "UPDATE_PARTNER") {
+      const { userId, partnerTier, approvalStatus, commissionRate } = body;
+      const user = db.users.find((u) => u.id === userId);
+      if (!user) {
+        return NextResponse.json({ error: "Partner not found" }, { status: 404 });
+      }
+      if (partnerTier) user.partnerTier = partnerTier;
+      if (approvalStatus) user.approvalStatus = approvalStatus;
+      if (commissionRate !== undefined) user.commissionRate = Number(commissionRate);
+      saveDb(db);
+      return NextResponse.json({ user });
+    }
+
+    // 11. ADMIN: CANCEL / REFUND REFERRAL ORDER
+    if (action === "CANCEL_REFERRAL") {
+      const { referralId } = body;
+      const referral = db.referrals.find((r) => r.id === referralId);
+      if (!referral) {
+        return NextResponse.json({ error: "Referral not found" }, { status: 404 });
+      }
+      referral.status = "CANCELLED";
+      referral.earnedCommission = 0;
+      referral.expectedCommission = 0;
+      referral.updatedAt = new Date().toISOString();
+      saveDb(db);
+      return NextResponse.json({ referral });
+    }
+
+    // 12. RESET DEMO DATA
     if (action === "RESET_DEMO") {
       const fresh = resetDb();
       return NextResponse.json({ settings: fresh.settings });

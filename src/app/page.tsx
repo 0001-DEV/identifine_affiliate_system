@@ -100,27 +100,37 @@ export default function HomePage() {
     };
   }, []);
 
-  // 4 Focused Partner Establishment Cards (Black American Executives & Creative Innovators)
+  // 6 Focused Partner Establishment Cards (Black American Professionals & Business Partners)
   const partnerShowcase = [
     {
-      id: "office-colleagues",
-      role: "Corporate Offices & Coworkers",
+      id: "hr-professionals",
+      role: "HR Professionals",
       image: "/images/partners/black-corporate-executives.jpg",
     },
     {
-      id: "executive-boardroom",
-      role: "Executive Boardrooms & C-Suite",
+      id: "hr-consultants",
+      role: "HR Consultants",
       image: "/images/partners/black-csuite-boardroom.jpg",
     },
     {
-      id: "creative-agency",
-      role: "Creative Agencies & Studios",
+      id: "recruitment-firms",
+      role: "Recruitment Firms",
       image: "/images/partners/black-creative-agency.jpg",
     },
     {
-      id: "tech-startups",
-      role: "Tech Startups & Teams",
+      id: "business-consultants",
+      role: "Business Consultants",
       image: "/images/partners/black-tech-startup.jpg",
+    },
+    {
+      id: "corporate-service-providers",
+      role: "Corporate Service Providers",
+      image: "/images/partners/black-corporate-service-providers.jpg",
+    },
+    {
+      id: "complementary-businesses",
+      role: "Complementary Businesses",
+      image: "/images/partners/black-complementary-businesses.jpg",
     },
   ];
 
@@ -385,11 +395,11 @@ export default function HomePage() {
         {/* =========================================================================
             1. HERO SECTION: TEXT ONLY (Increased headline height, reduced copy height)
            ========================================================================= */}
-        <section id="hero" className="pt-24 sm:pt-32 pb-8 sm:pb-10 px-4 sm:px-6 bg-white">
+        <section id="hero" className="pt-20 sm:pt-32 pb-8 sm:pb-10 px-4 sm:px-6 bg-white">
           <div className="mx-auto max-w-5xl text-center space-y-5 sm:space-y-6">
             <h1
               id="hero-headline"
-              className={`text-6xl sm:text-7xl md:text-8xl lg:text-[88px] xl:text-[96px] font-normal tracking-tight leading-[1.05] transition-all duration-1000 ease-out ${
+              className={`text-4xl sm:text-6xl md:text-8xl lg:text-[88px] xl:text-[96px] font-normal tracking-tight leading-[1.08] sm:leading-[1.05] transition-all duration-1000 ease-out ${
                 isHeroHeadlineRevealed
                   ? "opacity-100 scale-100 translate-y-0 text-black drop-shadow-none"
                   : "opacity-0 scale-90 translate-y-2 text-[#F59E0B] drop-shadow-[0_0_35px_rgba(245,158,11,0.9)]"
@@ -402,18 +412,18 @@ export default function HomePage() {
               Join our high-earning affiliate program. Refer corporate clients, creative agencies, and luxury establishments to custom metal smart cards and digital identity suites. Earn high-yield recurring commissions on every closed deal with automated referral tracking and instant payouts.
             </p>
 
-            <div className="flex items-center justify-center gap-3 sm:gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2 w-full sm:w-auto">
               <Link
                 href="/portal?tab=register"
                 style={{ backgroundColor: "#000000", color: "#FFFFFF" }}
-                className="rounded-full bg-black hover:bg-neutral-800 text-white px-8 py-3.5 sm:px-9 sm:py-4 text-sm sm:text-base font-medium shadow-md hover:scale-105 transition"
+                className="w-full sm:w-auto text-center rounded-full bg-black hover:bg-neutral-800 text-white px-7 py-3.5 sm:px-9 sm:py-4 text-sm sm:text-base font-medium shadow-md hover:scale-105 transition"
               >
                 Join Affiliate Program
               </Link>
               <Link
                 href="/pricing"
                 style={{ backgroundColor: "#FFFFFF", color: "#000000" }}
-                className="btn-white rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-black px-8 py-3.5 sm:px-9 sm:py-4 text-sm sm:text-base font-medium shadow-sm hover:scale-105 transition"
+                className="btn-white w-full sm:w-auto text-center rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-black px-7 py-3.5 sm:px-9 sm:py-4 text-sm sm:text-base font-medium shadow-sm hover:scale-105 transition"
               >
                 Affiliate Commission Guide
               </Link>
@@ -428,10 +438,10 @@ export default function HomePage() {
         <section
           ref={heroSectionRef}
           id="partners-scroll"
-          className="relative w-full h-[320vh] bg-white border-b border-neutral-200"
+          className="relative w-full h-[380vh] sm:h-[420vh] bg-white border-b border-neutral-200"
         >
           {/* Sticky Viewport: Pins beneath header as user scrolls, animating cards horizontally */}
-          <div className="sticky top-20 h-[calc(100vh-80px)] w-full flex flex-col justify-center overflow-hidden bg-white">
+          <div className="sticky top-16 sm:top-20 h-[calc(100dvh-64px)] sm:h-[calc(100dvh-80px)] w-full flex flex-col justify-center overflow-hidden bg-white">
             {/* people who partner with us: CENTER ALIGNED directly attached to images */}
             <div className="w-full text-center px-4 mb-3 sm:mb-4">
               <p className="text-sm sm:text-base text-gray-500 font-medium lowercase">
@@ -442,7 +452,7 @@ export default function HomePage() {
             <div className="relative w-full overflow-hidden py-1">
               <div
                 ref={trackRef}
-                className="flex items-start gap-8 sm:gap-10 px-8 sm:px-16 will-change-transform transition-transform duration-75"
+                className="flex items-start gap-5 sm:gap-10 px-5 sm:px-16 will-change-transform transition-transform duration-75"
                 style={{
                   transform: `translateX(-${scrollProgress * maxTranslate}px)`,
                 }}
@@ -450,10 +460,10 @@ export default function HomePage() {
                 {partnerShowcase.map((partner) => (
                   <div
                     key={partner.id}
-                    className="w-[320px] sm:w-[380px] md:w-[440px] lg:w-[480px] shrink-0 flex flex-col group"
+                    className="w-[82vw] max-w-[320px] sm:max-w-none sm:w-[380px] md:w-[440px] lg:w-[480px] shrink-0 flex flex-col group"
                   >
                     {/* Picture Container: High image height, clean with NO text on image */}
-                    <div className="relative h-80 sm:h-96 md:h-[420px] lg:h-[460px] xl:h-[490px] w-full rounded-3xl overflow-hidden bg-neutral-950 shadow-xl group-hover:shadow-2xl transition-all duration-500">
+                    <div className="relative h-[46dvh] min-h-[240px] max-h-[340px] sm:max-h-none sm:h-96 md:h-[420px] lg:h-[460px] xl:h-[490px] w-full rounded-3xl overflow-hidden bg-neutral-950 shadow-xl group-hover:shadow-2xl transition-all duration-500">
                       <img
                         src={partner.image}
                         alt={partner.role}
@@ -581,15 +591,15 @@ export default function HomePage() {
                (Hero typography: font-normal tracking-tight leading-[1.05])
                (Extracted authentic offerings from Identifine, Xtreme Cardz & CR8)
            ========================================================================= */}
-        <section id="products" className="py-24 sm:py-32 bg-[#F8F9FA] text-neutral-900 border-b border-neutral-200">
+        <section id="products" className="py-16 sm:py-32 bg-[#F8F9FA] text-neutral-900 border-b border-neutral-200">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header Text Section: Increased height, spacious and grand */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 py-6 sm:py-10 mb-10 sm:mb-14">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 py-4 sm:py-10 mb-8 sm:mb-14">
               <div>
-                <h2 className="text-6xl sm:text-7xl md:text-8xl lg:text-[90px] font-normal text-black tracking-tight leading-[1.05]">
+                <h2 className="text-4xl sm:text-6xl md:text-8xl lg:text-[90px] font-normal text-black tracking-tight leading-[1.08] sm:leading-[1.05]">
                   Our Products &amp; Services
                 </h2>
-                <p className="text-lg sm:text-2xl text-neutral-600 mt-5 font-normal max-w-3xl leading-relaxed">
+                <p className="text-base sm:text-2xl text-neutral-600 mt-4 sm:mt-5 font-normal max-w-3xl leading-relaxed">
                   Promote verified hardware credentials, identity architectures, and brand systems engineered across the ecosystem.
                 </p>
               </div>
@@ -647,7 +657,7 @@ export default function HomePage() {
                   <div
                     key={prod.id}
                     onClick={() => setActiveProductCard(activeProductCard === prod.id ? null : prod.id)}
-                    className="w-[300px] sm:w-[380px] md:w-[420px] shrink-0 bg-transparent flex flex-col group cursor-pointer m-[16px]"
+                    className="w-[82vw] max-w-[300px] sm:max-w-none sm:w-[380px] md:w-[420px] shrink-0 bg-transparent flex flex-col group cursor-pointer m-2 sm:m-[16px]"
                   >
                     {/* Container: image inside */}
                     <div className="relative h-80 sm:h-96 md:h-[420px] w-full bg-neutral-950 overflow-hidden rounded-2xl shadow-md">
@@ -719,10 +729,10 @@ export default function HomePage() {
         {/* =========================================================================
             3. HOW IT WORKS SECTION
            ========================================================================= */}
-        <section id="how-it-works" data-dark="true" className="py-24 sm:py-32 bg-[#17171A] text-white border-b border-white/10">
+        <section id="how-it-works" data-dark="true" className="py-16 sm:py-32 bg-[#17171A] text-white border-b border-white/10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center space-y-4 mb-16 sm:mb-20">
-              <h2 style={{ color: "#FFFFFF" }} className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-normal !text-white tracking-tight leading-[1.05]">
+            <div className="text-center space-y-4 mb-12 sm:mb-20">
+              <h2 style={{ color: "#FFFFFF" }} className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal !text-white tracking-tight leading-[1.08] sm:leading-[1.05]">
                 How It Works
               </h2>
               <p style={{ color: "#FFFFFF" }} className="text-base sm:text-xl !text-white font-normal">
@@ -779,7 +789,7 @@ export default function HomePage() {
               <Link
                 href="/portal?tab=register"
                 style={{ backgroundColor: "#000000", color: "#FFFFFF" }}
-                className="shrink-0 inline-flex items-center gap-2 rounded-full bg-black hover:bg-neutral-800 text-white border border-neutral-800 px-9 py-4 text-sm font-bold shadow-xl transition hover:scale-105"
+                className="w-full sm:w-auto justify-center shrink-0 inline-flex items-center gap-2 rounded-full bg-black hover:bg-neutral-800 text-white border border-neutral-800 px-8 sm:px-9 py-4 text-sm font-bold shadow-xl transition hover:scale-105"
               >
                 <span>Become an Affiliate</span>
                 <ArrowRight className="w-4 h-4" />

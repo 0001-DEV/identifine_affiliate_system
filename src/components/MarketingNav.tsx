@@ -499,7 +499,7 @@ export function MarketingNav() {
 
       {/* Mobile Drawer (White Theme) */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-neutral-200 bg-white text-black px-4 pt-2 pb-6 space-y-3 shadow-lg max-h-[85vh] overflow-y-auto">
+        <div className="md:hidden border-b border-neutral-200 bg-white text-black px-4 pt-2 pb-6 space-y-3 shadow-lg max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain">
           <div className="flex flex-col space-y-1.5 pt-2">
             {navLinks.map((link) => {
               const isActive = activeId === link.id;

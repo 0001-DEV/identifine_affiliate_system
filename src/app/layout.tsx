@@ -1,8 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { CustomCursor } from "@/components/CustomCursor";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#09090B",
+};
 
 export const metadata: Metadata = {
   title: "IDENTIFINE — Partner & Affiliate Commission App",
@@ -12,6 +19,11 @@ export const metadata: Metadata = {
     icon: "/favicon.ico",
     shortcut: "/favicon.png",
     apple: "/favicon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Identifine",
   },
 };
 
@@ -29,7 +41,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-[#09090B] text-neutral-100 selection:bg-white selection:text-black">
+      <body className="min-h-[100dvh] bg-[#09090B] text-neutral-100 selection:bg-white selection:text-black">
         <CustomCursor />
         <SmoothScroll />
         <AppShell>{children}</AppShell>

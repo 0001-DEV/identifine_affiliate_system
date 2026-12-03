@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       pathname === "/" || pathname === "/pricing" || pathname === "/faq";
 
     return (
-      <div className="min-h-screen bg-[#070708] text-white relative">
+      <div className="min-h-[100dvh] bg-[#070708] text-white relative">
         {!hasOwnNav && (
           <div className="absolute top-4 right-4 z-50 no-print">
             <ThemeToggle />
@@ -94,22 +94,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#070708] text-white">
+    <div className="min-h-[100dvh] bg-[#070708] text-white">
       {/* Ultra-Clean Minimal App Bar */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070708]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-4">
-          <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"}>
+        <div
+          className={`mx-auto flex items-center justify-between gap-2 px-4 py-3.5 sm:py-4 ${
+            pathname?.startsWith("/admin") ? "max-w-5xl" : "max-w-2xl"
+          }`}
+        >
+          <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"} className="shrink-0">
             <XtremLogo size="sm" showSubtitle={false} />
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <ThemeToggle showLabel={false} />
-            <span className="text-xs font-medium text-neutral-300">
+            <span className="hidden sm:inline max-w-[140px] truncate text-xs font-medium text-neutral-300">
               {userName}
             </span>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-neutral-300 hover:bg-white hover:text-black transition"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-neutral-300 hover:bg-white hover:text-black transition"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -119,7 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <main
-        className={`mx-auto px-4 py-8 ${
+        className={`mx-auto px-4 py-6 sm:py-8 ${
           pathname?.startsWith("/admin") ? "max-w-5xl" : "max-w-2xl"
         }`}
       >

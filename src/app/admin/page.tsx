@@ -285,7 +285,7 @@ export default function AdminPortalPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-2xl border border-white/10 bg-black p-4">
             <div className="text-xs text-neutral-400">Referred Clients</div>
             <div className="text-2xl font-black font-mono text-white mt-1">

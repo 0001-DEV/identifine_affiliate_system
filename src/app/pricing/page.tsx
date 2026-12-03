@@ -152,7 +152,7 @@ export default function PricingEarningsPage() {
                 <div className="font-extrabold text-sm text-neutral-900 mb-3">
                   Example Earnings
                 </div>
-                <div className="overflow-hidden rounded-xl border border-neutral-200">
+                <div className="overflow-x-auto rounded-xl border border-neutral-200">
                   <table className="w-full text-xs text-left">
                     <thead className="bg-neutral-100 text-neutral-700 font-bold border-b border-neutral-200">
                       <tr>

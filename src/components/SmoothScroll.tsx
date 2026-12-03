@@ -5,8 +5,15 @@ import Lenis from "lenis";
 
 export function SmoothScroll() {
   useEffect(() => {
-    // Only initialize on desktop/laptops with pointer devices to keep mobile scrolling native
+    // Only initialize on desktop/laptops with fine pointer devices so iOS & Android keep native touch scrolling
     if (typeof window === "undefined") return;
+    if (
+      window.matchMedia("(pointer: coarse)").matches ||
+      "ontouchstart" in window ||
+      navigator.maxTouchPoints > 0
+    ) {
+      return;
+    }
 
     const lenis = new Lenis({
       duration: 1.2,

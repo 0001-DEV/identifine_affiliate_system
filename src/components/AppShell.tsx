@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { XtremLogo } from "./XtremLogo";
 import { ThemeToggle } from "./ThemeToggle";
-import { LogOut } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -15,20 +15,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>("");
   const [userRole, setUserRole] = useState<string>("");
+  const [isDark, setIsDark] = useState<boolean>(false);
 
   const syncUser = () => {
     if (typeof window === "undefined") return;
     setCurrentUserId(localStorage.getItem("xtrem_user_id"));
     setUserName(localStorage.getItem("xtrem_user_name") || "");
     setUserRole(localStorage.getItem("xtrem_user_role") || "");
+    setIsDark(localStorage.getItem("theme") === "dark");
     setMounted(true);
   };
 
   useEffect(() => {
     syncUser();
+    const syncTheme = () => {
+      setIsDark(localStorage.getItem("theme") === "dark");
+    };
     window.addEventListener("xtrem-auth-change", syncUser);
-    return () => window.removeEventListener("xtrem-auth-change", syncUser);
+    window.addEventListener("theme-change", syncTheme);
+    return () => {
+      window.removeEventListener("xtrem-auth-change", syncUser);
+      window.removeEventListener("theme-change", syncTheme);
+    };
   }, [pathname]);
+
+  const toggleDashboardTheme = () => {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    const nextTheme = nextDark ? "dark" : "light";
+    localStorage.setItem("theme", nextTheme);
+    const root = document.documentElement;
+    if (nextDark) {
+      root.classList.remove("light");
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+      root.classList.add("light");
+    }
+    window.dispatchEvent(new Event("theme-change"));
+  };
 
   const isPublicRoute =
     pathname === "/" ||
@@ -38,6 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/guide" ||
+    pathname?.startsWith("/products") ||
     pathname?.startsWith("/r/") ||
     pathname?.startsWith("/invoice/");
 
@@ -75,6 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/guide" ||
+    pathname?.startsWith("/products") ||
     pathname?.startsWith("/invoice/") ||
     pathname?.startsWith("/r/")
   ) {
@@ -84,7 +111,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       pathname === "/faq" ||
       pathname === "/login" ||
       pathname === "/register" ||
-      pathname === "/portal";
+      pathname === "/portal" ||
+      pathname?.startsWith("/products");
 
     return (
       <div className="min-h-[100dvh] bg-[#070708] text-white relative">
@@ -100,20 +128,50 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      style={{ backgroundColor: "#E5E7EB" }}
-      className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#E5E7EB] text-neutral-900"
+      style={{ backgroundColor: isDark ? "#0D0F14" : "#E5E7EB" }}
+      className={`${
+        isDark
+          ? "dashboard-shell-dark bg-[#0D0F14] text-neutral-100"
+          : "dashboard-shell-light bg-[#E5E7EB] text-neutral-900"
+      } min-h-[100dvh] w-full max-w-full overflow-x-clip transition-colors duration-300`}
     >
-      {/* Clean Light-Gray App Bar with Dark-Gray Divider Line */}
-      <header className="sticky top-0 z-40 border-b border-neutral-500/40 bg-[#ECEEF2]/95 backdrop-blur-xl">
+      {/* Clean App Bar with Synced Light/Dark Mode Toggle */}
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors duration-300 ${
+          isDark
+            ? "border-neutral-700/60 bg-[#13161E]/95"
+            : "border-neutral-500/40 bg-[#ECEEF2]/95"
+        }`}
+      >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5">
           <Link href={userRole === "ADMIN" ? "/admin" : "/dashboard"} className="shrink-0">
-            <XtremLogo variant="dark" size="sm" showSubtitle={false} />
+            <XtremLogo variant={isDark ? "light" : "dark"} size="sm" showSubtitle={false} />
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <span className="hidden sm:inline max-w-[160px] truncate text-xs font-bold text-neutral-700">
+            <span
+              className={`hidden sm:inline max-w-[160px] truncate text-xs font-bold ${
+                isDark ? "text-neutral-200" : "text-neutral-700"
+              }`}
+            >
               {userName}
             </span>
+            <button
+              type="button"
+              onClick={toggleDashboardTheme}
+              aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="btn-3d-obsidian shrink-0 inline-flex items-center gap-2 rounded-full pl-1.5 pr-2.5 sm:pr-3.5 py-1.5 text-xs font-extrabold cursor-pointer"
+            >
+              <span className="icon-3d-orb-dark flex h-6 w-6 items-center justify-center rounded-full">
+                {isDark ? (
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                ) : (
+                  <Moon className="w-3.5 h-3.5 text-neutral-200" />
+                )}
+              </span>
+              <span className="hidden sm:inline">{isDark ? "Light Mode" : "Dark Mode"}</span>
+            </button>
             <button
               onClick={handleLogout}
               className="lg:hidden btn-3d-obsidian shrink-0 inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-extrabold cursor-pointer"

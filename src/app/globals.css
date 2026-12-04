@@ -515,6 +515,75 @@ html.light .neumorphic-auth-light input:not([type="checkbox"]):not([type="radio"
   color: #0F172A !important;
 }
 
+/* ==========================================================================
+   SYNCED DARK MODE FOR AUTHENTICATED DASHBOARDS (.dashboard-shell-dark)
+   ========================================================================== */
+.dashboard-shell-dark [style*="#F2F4F8"],
+.dashboard-shell-dark [style*="#E5E8EF"] {
+  background: linear-gradient(145deg, #161922 0%, #11141C 52%, #0D1017 100%) !important;
+  border-color: rgba(156, 163, 175, 0.22) !important;
+  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.06) !important;
+}
+
+.dashboard-shell-dark [style*="#F8F9FB"],
+.dashboard-shell-dark [style*="#ECEFF4"] {
+  background: linear-gradient(145deg, #1F232F 0%, #181B25 100%) !important;
+  border-color: rgba(156, 163, 175, 0.22) !important;
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.07) !important;
+}
+
+.dashboard-shell-dark .text-neutral-900 {
+  color: #F9FAFB !important;
+}
+.dashboard-shell-dark .text-neutral-800 {
+  color: #E5E7EB !important;
+}
+.dashboard-shell-dark .text-neutral-700 {
+  color: #D1D5DB !important;
+}
+.dashboard-shell-dark .text-neutral-600,
+.dashboard-shell-dark .text-neutral-500 {
+  color: #9CA3AF !important;
+}
+
+.dashboard-shell-dark .bg-white,
+.dashboard-shell-dark .bg-white\/80,
+.dashboard-shell-dark .bg-white\/90,
+.dashboard-shell-dark .bg-neutral-200\/70,
+.dashboard-shell-dark .bg-neutral-100 {
+  background-color: #202431 !important;
+  border-color: rgba(156, 163, 175, 0.24) !important;
+}
+
+.dashboard-shell-dark input,
+.dashboard-shell-dark select,
+.dashboard-shell-dark textarea {
+  background-color: #151822 !important;
+  color: #F9FAFB !important;
+  border-color: #374151 !important;
+}
+.dashboard-shell-dark input::placeholder,
+.dashboard-shell-dark textarea::placeholder {
+  color: #6B7280 !important;
+}
+
+/* Keep KPI pearl cards & active nav pills crisp in dark dashboard mode */
+.dashboard-shell-dark main .btn-3d-pearl {
+  background: linear-gradient(180deg, #272C3A 0%, #1E222E 58%, #171A24 100%) !important;
+  color: #F9FAFB !important;
+  border-color: rgba(156, 163, 175, 0.32) !important;
+  box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.5), 0 3px 0 #0B0D13, inset 0 1px 1px rgba(255, 255, 255, 0.1) !important;
+}
+.dashboard-shell-dark aside .btn-3d-pearl,
+.dashboard-shell-dark nav .btn-3d-pearl {
+  background: linear-gradient(180deg, #F8F9FB 0%, #E5E7EB 58%, #D1D5DB 100%) !important;
+  color: #111827 !important;
+}
+.dashboard-shell-dark aside .btn-3d-pearl .text-neutral-900,
+.dashboard-shell-dark nav .btn-3d-pearl .text-neutral-900 {
+  color: #111827 !important;
+}
+
 html.light input::placeholder,
 html.light textarea::placeholder {
   color: #8C887B !important;

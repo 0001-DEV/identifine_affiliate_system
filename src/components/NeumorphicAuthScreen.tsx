@@ -35,8 +35,34 @@ export function NeumorphicAuthScreen({
   const searchParams = useSearchParams();
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
-  // Default to crisp pearl & light-gray neumorphic theme; Moon icon toggles dark obsidian-gray mode
+  // Synced with global app theme ("light" default on auth/dashboards, synced via localStorage + theme-change)
   const [darkSurface, setDarkSurface] = useState<boolean>(false);
+
+  useEffect(() => {
+    const syncTheme = () => {
+      const stored = localStorage.getItem("theme");
+      setDarkSurface(stored === "dark");
+    };
+    syncTheme();
+    window.addEventListener("theme-change", syncTheme);
+    return () => window.removeEventListener("theme-change", syncTheme);
+  }, []);
+
+  const toggleSurfaceTheme = () => {
+    const nextDark = !darkSurface;
+    setDarkSurface(nextDark);
+    const nextTheme = nextDark ? "dark" : "light";
+    localStorage.setItem("theme", nextTheme);
+    const root = document.documentElement;
+    if (nextDark) {
+      root.classList.remove("light");
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+      root.classList.add("light");
+    }
+    window.dispatchEvent(new Event("theme-change"));
+  };
 
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [rememberMe, setRememberMe] = useState<boolean>(true);
@@ -258,7 +284,7 @@ export function NeumorphicAuthScreen({
     <div
       className={`neumorphic-auth ${
         darkSurface ? "neumorphic-auth-dark" : "neumorphic-auth-light"
-      } relative min-h-[100dvh] w-full max-w-full overflow-x-clip overflow-y-auto flex flex-col items-center justify-between sm:justify-center px-4 sm:px-6 pt-4 pb-8 sm:py-12 select-none transition-colors duration-500`}
+      } relative min-h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto flex flex-col items-center justify-start sm:justify-center px-5 sm:px-6 pt-4 pb-[max(2.25rem,env(safe-area-inset-bottom))] sm:py-12 select-none transition-colors duration-500`}
       style={{
         background: darkSurface
           ? "linear-gradient(155deg, #131417 0%, #191B1F 52%, #111215 100%)"
@@ -270,7 +296,7 @@ export function NeumorphicAuthScreen({
          ===================================================================== */}
       {/* 1. Top-Left Large Sculpted Concentric Light-Gray Rim Disc with Identifine "i" Emblem */}
       <div
-        className="pointer-events-none absolute -top-24 -left-24 sm:-top-28 sm:-left-24 h-64 w-64 sm:h-80 sm:w-80 rounded-full z-10"
+        className="pointer-events-none absolute -top-28 -left-28 sm:-top-28 sm:-left-24 h-56 w-56 sm:h-80 sm:w-80 rounded-full z-10"
         style={{
           background: darkSurface
             ? "linear-gradient(145deg, #2E3138 0%, #1D1F24 65%, #3F434C 100%)"
@@ -282,7 +308,7 @@ export function NeumorphicAuthScreen({
         }}
       >
         <div
-          className="relative h-full w-full rounded-full flex items-end justify-end pb-8 pr-10 sm:pb-11 sm:pr-14"
+          className="relative h-full w-full rounded-full"
           style={{
             background: darkSurface
               ? "linear-gradient(145deg, #1C1E22 0%, #141518 100%)"
@@ -298,7 +324,7 @@ export function NeumorphicAuthScreen({
           <img
             src="/identifine-icon.png"
             alt="Identifine"
-            className="h-11 sm:h-16 w-auto object-contain drop-shadow-md"
+            className="absolute left-[132px] top-[132px] sm:left-[162px] sm:top-[170px] -translate-x-1/2 -translate-y-1/2 h-12 sm:h-16 w-auto object-contain drop-shadow-md"
           />
         </div>
       </div>
@@ -394,17 +420,24 @@ export function NeumorphicAuthScreen({
 
         <button
           type="button"
-          onClick={() => setDarkSurface(!darkSurface)}
-          aria-label="Toggle surface theme"
+          onClick={toggleSurfaceTheme}
+          aria-label={darkSurface ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          title={darkSurface ? "Switch to Light Mode" : "Switch to Dark Mode"}
           style={squircleTileStyle}
-          className={`h-10 w-10 sm:h-12 sm:w-12 rounded-2xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
-            darkSurface ? "text-neutral-200" : "text-neutral-800"
+          className={`h-10 sm:h-11 px-3 sm:px-3.5 rounded-2xl flex items-center justify-center gap-1.5 text-xs font-bold transition-transform hover:scale-105 active:scale-95 cursor-pointer ${
+            darkSurface ? "text-neutral-100" : "text-neutral-800"
           }`}
         >
           {darkSurface ? (
-            <Sun className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+            <>
+              <Sun className="w-4 h-4 text-amber-400" />
+              <span className="hidden sm:inline">Light</span>
+            </>
           ) : (
-            <Moon className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+            <>
+              <Moon className="w-4 h-4 text-neutral-700" />
+              <span className="hidden sm:inline">Dark</span>
+            </>
           )}
         </button>
       </div>
@@ -556,7 +589,7 @@ export function NeumorphicAuthScreen({
                 type="submit"
                 disabled={loading}
                 style={ctaPillStyle}
-                className="relative mt-2 flex h-13 sm:h-[58px] w-full items-center justify-center rounded-full border border-neutral-500/40 px-6 text-base font-bold text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="relative mt-2 flex h-[52px] sm:h-[58px] w-full items-center justify-center rounded-full border border-neutral-500/40 px-6 text-base font-bold text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <span>{loading ? "Connecting..." : "Apply & Chat"}</span>
                 <span className="absolute right-2.5 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/15 shadow-inner">
@@ -571,55 +604,29 @@ export function NeumorphicAuthScreen({
             className="mt-6 w-full space-y-3.5"
           >
             {mode === "REGISTER" && (
-              <>
-                {/* Full Name Pill */}
-                <div
-                  style={inputPillStyle}
-                  className="flex items-center gap-3.5 rounded-[22px] px-5 py-3.5 sm:py-4"
-                >
-                  <User
-                    className={`w-5 h-5 shrink-0 stroke-[1.9] ${
-                      darkSurface ? "text-neutral-400" : "text-neutral-500"
-                    }`}
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Full Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className={`w-full bg-transparent text-sm font-medium focus:outline-none ${
-                      darkSurface
-                        ? "text-white placeholder-neutral-400"
-                        : "text-neutral-900 placeholder-neutral-500"
-                    }`}
-                  />
-                </div>
-
-                {/* WhatsApp Phone Pill */}
-                <div
-                  style={inputPillStyle}
-                  className="flex items-center gap-3.5 rounded-[22px] px-5 py-3.5 sm:py-4"
-                >
-                  <Phone
-                    className={`w-5 h-5 shrink-0 stroke-[1.9] ${
-                      darkSurface ? "text-neutral-400" : "text-neutral-500"
-                    }`}
-                  />
-                  <input
-                    type="tel"
-                    required
-                    placeholder="WhatsApp Phone Number"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className={`w-full bg-transparent text-sm font-medium focus:outline-none ${
-                      darkSurface
-                        ? "text-white placeholder-neutral-400"
-                        : "text-neutral-900 placeholder-neutral-500"
-                    }`}
-                  />
-                </div>
-              </>
+              /* Full Name Pill */
+              <div
+                style={inputPillStyle}
+                className="flex items-center gap-3.5 rounded-[22px] px-5 py-3.5 sm:py-4"
+              >
+                <User
+                  className={`w-5 h-5 shrink-0 stroke-[1.9] ${
+                    darkSurface ? "text-neutral-400" : "text-neutral-500"
+                  }`}
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Full Name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={`w-full bg-transparent text-sm font-medium focus:outline-none ${
+                    darkSurface
+                      ? "text-white placeholder-neutral-400"
+                      : "text-neutral-900 placeholder-neutral-500"
+                  }`}
+                />
+              </div>
             )}
 
             {/* Email / Username Pill */}
@@ -761,7 +768,7 @@ export function NeumorphicAuthScreen({
                 type="submit"
                 disabled={loading}
                 style={ctaPillStyle}
-                className="relative flex h-13 sm:h-[60px] w-full items-center justify-center rounded-full border border-neutral-500/40 px-6 text-base sm:text-[17px] font-bold tracking-wide text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="relative flex h-[54px] sm:h-[60px] w-full items-center justify-center rounded-full border border-neutral-500/40 px-6 text-base sm:text-[17px] font-bold tracking-wide text-white transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <span>
                   {loading
@@ -834,8 +841,17 @@ export function NeumorphicAuthScreen({
             style={squircleTileStyle}
             className="h-14 w-14 sm:h-16 sm:w-16 rounded-[20px] flex items-center justify-center transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
           >
-            <div className="h-8 w-8 rounded-full bg-[#25D366] flex items-center justify-center shadow-sm">
-              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 fill-white">
+            <div
+              style={{ backgroundColor: "#25D366" }}
+              className="h-9 w-9 rounded-full flex items-center justify-center shadow-sm"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="#FFFFFF"
+                className="h-5 w-5 shrink-0"
+              >
                 <path d="M12.03 2C6.51 2 2.04 6.48 2.04 12c0 1.97.57 3.81 1.56 5.36L2 22l4.78-1.54A9.93 9.93 0 0 0 12.03 22c5.52 0 9.99-4.48 9.99-10S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.45 1.34-2.01 1.42-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38h.58c.19 0 .44-.07.69.53.25.6.86 2.1.93 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.79 1.3 1.69 2.11 1.16 1.04 2.14 1.36 2.44 1.51.3.15.48.13.66-.08.18-.2.76-.88.96-1.19.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.35.08.13.08.73-.17 1.43z" />
               </svg>
             </div>

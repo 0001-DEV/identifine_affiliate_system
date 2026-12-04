@@ -28,23 +28,28 @@ const identifineServices = [
 const xtremeCardzServices = [
   {
     title: "Metal Business Cards",
-    desc: "Metal Matte, Gunmetal & Titanium Steel finishes built to make a lasting impression",
+    desc: "Gun Metal, Gold, Black Matte & Brushed Stainless Steel finishes",
+    href: "/products/xtremecardz#metal-cards",
   },
   {
-    title: "Corporate ID Systems",
-    desc: "Eggshell, Frosted translux & Nubis cards for staff, access & brand presence",
+    title: "Plastic & Corporate ID Cards",
+    desc: "Classic Lustre, Carbon Fibre, Eggshell, Frosted Translucent & Nubis",
+    href: "/products/xtremecardz#plastic-cards",
   },
   {
-    title: "Access & Smart Cards",
-    desc: "De-Titan 3-in-1 hybrid cards & tap-and-connect NFC smart networking",
+    title: "Smart Cards (NFC)",
+    desc: "Black Matte Metal NFC, De-Titan 3-in-1, Du-Plex 2-in-1 & Bamboo NFC",
+    href: "/products/xtremecardz#smart-cards",
   },
   {
-    title: "Membership & Special Purpose",
-    desc: "Distinctive VIP, club and loyalty cards combining prestige finishes with smart identification",
+    title: "Access Control Cards",
+    desc: "Embedded RFID & NFC chips for security doors, attendance & VIP passes",
+    href: "/products/xtremecardz#access-control",
   },
   {
-    title: "Accessories & Packaging",
-    desc: "Bespoke card holders, custom branded lanyards and luxury unboxing suites",
+    title: "Accessories & Lanyards",
+    desc: "Leather & metal card holders, silicone cases and custom branded lanyards",
+    href: "/products/xtremecardz#accessories",
   },
 ];
 
@@ -97,6 +102,11 @@ export function MarketingNav() {
     }
     if (pathname === "/pricing") {
       setActiveId("earnings");
+      setIsOverDark(false);
+      return;
+    }
+    if (pathname?.startsWith("/products")) {
+      setActiveId("products");
       setIsOverDark(false);
       return;
     }
@@ -346,10 +356,21 @@ export function MarketingNav() {
 
                           {/* Column 2: XTREME CARDZ */}
                           <div className="pl-8 md:pl-10 space-y-4">
-                            <div className="pb-3 border-b border-neutral-100">
-                              <h4 className="font-black text-base uppercase tracking-wider text-black">
+                            <div className="pb-3 border-b border-neutral-100 flex items-center justify-between gap-2">
+                              <Link
+                                href="/products/xtremecardz"
+                                onClick={() => setProductsDropdownOpen(false)}
+                                className="font-black text-base uppercase tracking-wider text-black hover:text-[#F59E0B] transition-colors"
+                              >
                                 XTREME CARDZ
-                              </h4>
+                              </Link>
+                              <Link
+                                href="/products/xtremecardz"
+                                onClick={() => setProductsDropdownOpen(false)}
+                                className="text-[10px] font-bold uppercase tracking-wider text-[#B45309] hover:underline"
+                              >
+                                Full Guide →
+                              </Link>
                             </div>
                             <p className="text-xs text-neutral-500 font-medium leading-relaxed">
                               Ultra-luxury metal business cards, corporate ID finishes, smart NFC cards & accessories.
@@ -358,8 +379,8 @@ export function MarketingNav() {
                               {xtremeCardzServices.map((item, idx) => (
                                 <li key={idx}>
                                   <Link
-                                    href="/#products"
-                                    onClick={handleProductScroll}
+                                    href={item.href}
+                                    onClick={() => setProductsDropdownOpen(false)}
                                     className="group/item block rounded-xl p-2.5 -mx-2.5 hover:bg-neutral-50 transition-colors"
                                   >
                                     <div className="text-xs font-bold text-black group-hover/item:text-[#F59E0B] transition-colors flex items-center justify-between">
@@ -550,18 +571,20 @@ export function MarketingNav() {
 
                         {/* Xtreme Cardz */}
                         <div>
-                          <h5 className="font-black text-xs uppercase tracking-wider text-black">
-                            XTREME CARDZ
-                          </h5>
+                          <Link
+                            href="/products/xtremecardz"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="font-black text-xs uppercase tracking-wider text-black hover:text-[#F59E0B] inline-flex items-center gap-1"
+                          >
+                            <span>XTREME CARDZ</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
                           <ul className="mt-1.5 space-y-1">
                             {xtremeCardzServices.map((item, idx) => (
                               <li key={idx}>
                                 <Link
-                                  href="/#products"
-                                  onClick={(e) => {
-                                    handleProductScroll(e);
-                                    setMobileMenuOpen(false);
-                                  }}
+                                  href={item.href}
+                                  onClick={() => setMobileMenuOpen(false)}
                                   className="text-xs text-neutral-600 hover:text-black block py-0.5"
                                 >
                                   {item.title}

@@ -36,6 +36,8 @@ export interface InvoiceItem {
   description: string;
   quantity: number;
   unitPrice: number;
+  productCategory?: ProductCategoryTier;
+  commissionRate?: number;
 }
 
 export interface PaymentRecord {

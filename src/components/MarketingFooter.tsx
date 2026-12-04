@@ -122,12 +122,17 @@ export function MarketingFooter() {
             </ul>
           </div>
 
-          {/* Column 4: Resources & Support */}
+          {/* Column 4: Products & Support */}
           <div className="space-y-3">
             <h4 style={{ color: "#FFFFFF" }} className="!text-white font-bold text-xs uppercase tracking-wider">
-              Resources
+              Products &amp; Support
             </h4>
             <ul className="space-y-2 text-white font-medium">
+              <li>
+                <Link href="/products/xtremecardz" style={{ color: "#FFFFFF" }} className="!text-white hover:text-amber-400 transition">
+                  Xtreme Cardz Product Manual
+                </Link>
+              </li>
               <li>
                 <Link href="/faq" style={{ color: "#FFFFFF" }} className="!text-white hover:text-amber-400 transition">
                   Partner FAQ

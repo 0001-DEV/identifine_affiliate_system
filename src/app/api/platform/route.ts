@@ -328,15 +328,33 @@ export async function POST(req: NextRequest) {
         description: it.description,
         quantity: Number(it.quantity || 1),
         unitPrice: Number(it.unitPrice),
+        productCategory: it.productCategory || productCategory || "PREMIUM",
+        commissionRate:
+          it.commissionRate !== undefined && Number(it.commissionRate) >= 0
+            ? Number(it.commissionRate)
+            : commissionRate,
       }));
       referral.invoiceTotal = invoiceTotal;
-      referral.appliedCommissionRate = commissionRate;
+
+      // Compute exact per-item commission sum when multiple materials/tiers are on one invoice
+      const expectedCommission = referral.invoiceItems.reduce((sum, it) => {
+        const lineTotal = it.quantity * it.unitPrice;
+        const rate = it.commissionRate ?? commissionRate;
+        return sum + Math.round((lineTotal * rate) / 100);
+      }, 0);
+
+      const effectiveRate =
+        invoiceTotal > 0
+          ? Number(((expectedCommission / invoiceTotal) * 100).toFixed(2))
+          : commissionRate;
+
+      referral.appliedCommissionRate = effectiveRate;
       if (productCategory) {
         referral.productCategory = productCategory;
+      } else if (referral.invoiceItems[0]?.productCategory) {
+        referral.productCategory = referral.invoiceItems[0].productCategory;
       }
-      referral.expectedCommission = Math.round(
-        (invoiceTotal * commissionRate) / 100
-      );
+      referral.expectedCommission = expectedCommission;
       if (notes) {
         referral.notes = notes;
       }

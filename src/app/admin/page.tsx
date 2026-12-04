@@ -27,10 +27,13 @@ import {
   Save,
   Eye,
   LogOut,
+  Plus,
+  Trash2,
 } from "lucide-react";
 
 type AdminSection =
   | "OVERVIEW"
+  | "FINANCIALS"
   | "REFERRALS"
   | "WITHDRAWALS"
   | "AFFILIATES"
@@ -62,15 +65,25 @@ export default function AdminPortalPage() {
   const [copiedId, setCopiedId] = useState("");
   const [adminName, setAdminName] = useState("Admin");
 
-  // Invoice Generator Modal State
+  // Invoice Generator Modal State (supports multiple materials with individual commission tiers)
   const [invoiceTarget, setInvoiceTarget] = useState<any>(null);
-  const [itemDesc, setItemDesc] = useState("");
-  const [itemQty, setItemQty] = useState<number>(1);
-  const [itemUnitPrice, setItemUnitPrice] = useState<number>(250000);
-  const [invoiceCommissionRate, setInvoiceCommissionRate] = useState<number>(7);
-  const [invoiceCategory, setInvoiceCategory] = useState<
-    "STANDARD" | "PREMIUM" | "HIGH_MARGIN" | "CUSTOM"
-  >("PREMIUM");
+  const [invoiceLineItems, setInvoiceLineItems] = useState<
+    Array<{
+      description: string;
+      quantity: number;
+      unitPrice: number;
+      productCategory: "STANDARD" | "PREMIUM" | "HIGH_MARGIN" | "CUSTOM";
+      commissionRate: number;
+    }>
+  >([
+    {
+      description: "",
+      quantity: 1,
+      unitPrice: 250000,
+      productCategory: "PREMIUM",
+      commissionRate: 7,
+    },
+  ]);
   const [invoiceNotes, setInvoiceNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -172,24 +185,92 @@ export default function AdminPortalPage() {
 
   const openInvoiceGenerator = (ref: any) => {
     setInvoiceTarget(ref);
+    const fallbackRate =
+      ref.appliedCommissionRate ?? settings.defaultCommissionRate ?? 7;
+    const fallbackCat = (ref.productCategory || "PREMIUM") as
+      | "STANDARD"
+      | "PREMIUM"
+      | "HIGH_MARGIN"
+      | "CUSTOM";
     if (ref.invoiceItems?.length > 0) {
-      setItemDesc(ref.invoiceItems[0].description);
-      setItemQty(ref.invoiceItems[0].quantity);
-      setItemUnitPrice(ref.invoiceItems[0].unitPrice);
+      setInvoiceLineItems(
+        ref.invoiceItems.map((it: any) => ({
+          description: it.description,
+          quantity: Number(it.quantity || 1),
+          unitPrice: Number(it.unitPrice || 0),
+          productCategory: it.productCategory || fallbackCat,
+          commissionRate:
+            it.commissionRate !== undefined
+              ? Number(it.commissionRate)
+              : fallbackRate,
+        }))
+      );
     } else {
-      setItemDesc(ref.serviceInterested || "Identifine Smart NFC Package");
-      setItemQty(1);
       const foundPkg = settings.servicePackages?.find(
         (p: any) => p.name === ref.serviceInterested
       );
-      setItemUnitPrice(foundPkg?.defaultPrice || 250000);
+      setInvoiceLineItems([
+        {
+          description: ref.serviceInterested || "Identifine Smart NFC Package",
+          quantity: 1,
+          unitPrice: foundPkg?.defaultPrice || 250000,
+          productCategory: fallbackCat,
+          commissionRate: fallbackRate,
+        },
+      ]);
     }
-    setInvoiceCommissionRate(
-      ref.appliedCommissionRate ?? settings.defaultCommissionRate ?? 7
-    );
-    setInvoiceCategory(ref.productCategory || "PREMIUM");
     setInvoiceNotes(ref.notes || "");
   };
+
+  const updateInvoiceItem = (
+    idx: number,
+    patch: Partial<{
+      description: string;
+      quantity: number;
+      unitPrice: number;
+      productCategory: "STANDARD" | "PREMIUM" | "HIGH_MARGIN" | "CUSTOM";
+      commissionRate: number;
+    }>
+  ) => {
+    setInvoiceLineItems((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, ...patch } : item))
+    );
+  };
+
+  const addInvoiceItem = () => {
+    setInvoiceLineItems((prev) => [
+      ...prev,
+      {
+        description: "",
+        quantity: 1,
+        unitPrice: 50000,
+        productCategory: "STANDARD",
+        commissionRate: 5,
+      },
+    ]);
+  };
+
+  const removeInvoiceItem = (idx: number) => {
+    setInvoiceLineItems((prev) =>
+      prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev
+    );
+  };
+
+  const modalInvoiceTotal = invoiceLineItems.reduce(
+    (sum, it) => sum + Number(it.quantity || 0) * Number(it.unitPrice || 0),
+    0
+  );
+  const modalTotalCommission = invoiceLineItems.reduce(
+    (sum, it) =>
+      sum +
+      Math.round(
+        (Number(it.quantity || 0) *
+          Number(it.unitPrice || 0) *
+          Number(it.commissionRate || 0)) /
+          100
+      ),
+    0
+  );
 
   const handleGenerateInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,15 +283,13 @@ export default function AdminPortalPage() {
         body: JSON.stringify({
           action: "GENERATE_INVOICE",
           referralId: invoiceTarget.id,
-          items: [
-            {
-              description: itemDesc,
-              quantity: Number(itemQty),
-              unitPrice: Number(itemUnitPrice),
-            },
-          ],
-          appliedCommissionRate: Number(invoiceCommissionRate),
-          productCategory: invoiceCategory,
+          items: invoiceLineItems.map((it) => ({
+            description: it.description,
+            quantity: Number(it.quantity),
+            unitPrice: Number(it.unitPrice),
+            productCategory: it.productCategory,
+            commissionRate: Number(it.commissionRate),
+          })),
           notes: invoiceNotes,
         }),
       });
@@ -419,6 +498,12 @@ export default function AdminPortalPage() {
       icon: LayoutDashboard,
     },
     {
+      id: "FINANCIALS",
+      label: "Financials",
+      shortLabel: "Revenue",
+      icon: DollarSign,
+    },
+    {
       id: "REFERRALS",
       label: "Client Invoices",
       shortLabel: "Invoices",
@@ -450,6 +535,8 @@ export default function AdminPortalPage() {
   const sectionHeading =
     activeTab === "OVERVIEW"
       ? "Dashboard"
+      : activeTab === "FINANCIALS"
+      ? "Financial Summary"
       : activeTab === "REFERRALS"
       ? "Client Invoices"
       : activeTab === "WITHDRAWALS"
@@ -537,8 +624,6 @@ export default function AdminPortalPage() {
                     Hi, {adminName}!
                   </div>
                   <div className="mt-0.5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] font-bold text-neutral-300">
-                    <span>{settings.defaultCommissionRate}% Rate</span>
-                    <span>•</span>
                     <span>{affiliatesWithSummary.length} Partners</span>
                   </div>
                 </div>
@@ -621,7 +706,7 @@ export default function AdminPortalPage() {
                     Hi, {adminName}!
                   </div>
                   <div className="font-mono text-[10px] font-semibold text-neutral-600">
-                    {settings.defaultCommissionRate}% Rate • HQ Admin
+                    {affiliatesWithSummary.length} Partners • HQ Admin
                   </div>
                 </div>
               </div>
@@ -753,76 +838,7 @@ export default function AdminPortalPage() {
                   )}
                 </div>
 
-                {/* 4 Sculpted Light-Gray 3D Icon KPI Buttons */}
-                <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-                  {[
-                    {
-                      label: "Collected Revenue",
-                      value: `${currency}${collectedRevenue.toLocaleString()}`,
-                      sub: `${paidCount} paid`,
-                      icon: DollarSign,
-                      accent: "text-emerald-700",
-                      onClick: () => setActiveTab("REFERRALS"),
-                    },
-                    {
-                      label: "Gross Billed",
-                      value: `${currency}${grossBilledVolume.toLocaleString()}`,
-                      sub:
-                        unbilledCount > 0
-                          ? `${unbilledCount} unbilled`
-                          : "All billed",
-                      icon: FileText,
-                      accent: "text-neutral-600",
-                      onClick: () => setActiveTab("REFERRALS"),
-                    },
-                    {
-                      label: "Partner Commissions",
-                      value: `${currency}${totalCommissionsCredited.toLocaleString()}`,
-                      sub: `${settings.defaultCommissionRate}% rate`,
-                      icon: Users,
-                      accent: "text-amber-700",
-                      onClick: () => setActiveTab("AFFILIATES"),
-                    },
-                    {
-                      label: "Payouts Disbursed",
-                      value: `${currency}${totalPayoutsDisbursed.toLocaleString()}`,
-                      sub: `${pendingWithdrawalsCount} pending`,
-                      icon: Landmark,
-                      accent: "text-neutral-600",
-                      onClick: () => setActiveTab("WITHDRAWALS"),
-                    },
-                  ].map((card) => {
-                    const Icon = card.icon;
-                    return (
-                      <button
-                        key={card.label}
-                        type="button"
-                        onClick={card.onClick}
-                        className="btn-3d-pearl text-left rounded-[22px] sm:rounded-[24px] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 min-w-0 cursor-pointer"
-                      >
-                        <div className="icon-3d-orb-dark flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-2xl">
-                          <Icon className="w-4 h-4 stroke-[2.3]" />
-                        </div>
-
-                        <div className="min-w-0">
-                          <div className="text-[11px] sm:text-xs font-bold text-neutral-500 truncate">
-                            {card.label}
-                          </div>
-                          <div className="mt-0.5 font-mono text-sm sm:text-xl font-black text-neutral-900 truncate">
-                            {card.value}
-                          </div>
-                          <div
-                            className={`mt-0.5 text-[10px] sm:text-[11px] font-bold truncate ${card.accent}`}
-                          >
-                            {card.sub}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Recent Referred Clients Card (Full Width — No Redundant Ledger Clutter) */}
+                {/* Recent Referred Clients Card (Full Width — Financials moved to Sidebar tab) */}
                 <div
                   style={lightCard3D}
                   className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-5 space-y-3.5"
@@ -912,7 +928,146 @@ export default function AdminPortalPage() {
             )}
 
             {/* ===============================================================
-                VIEW 2: CLIENT INVOICES & REFERRALS
+                VIEW 2: FINANCIAL SUMMARY (SIDEBAR SECTION)
+               =============================================================== */}
+            {activeTab === "FINANCIALS" && (
+              <div className="space-y-4 sm:space-y-5">
+                {/* 4 Sculpted Financial KPI Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  {[
+                    {
+                      label: "Collected Revenue",
+                      value: `${currency}${collectedRevenue.toLocaleString()}`,
+                      sub: `${paidCount} paid`,
+                      detail: "Total confirmed payments received from referred clients.",
+                      icon: DollarSign,
+                      accent: "text-emerald-700",
+                      onClick: () => setActiveTab("REFERRALS"),
+                    },
+                    {
+                      label: "Gross Billed",
+                      value: `${currency}${grossBilledVolume.toLocaleString()}`,
+                      sub:
+                        unbilledCount > 0
+                          ? `${unbilledCount} unbilled`
+                          : "All billed",
+                      detail: "Total value of all invoices issued to referred clients.",
+                      icon: FileText,
+                      accent: "text-neutral-600",
+                      onClick: () => setActiveTab("REFERRALS"),
+                    },
+                    {
+                      label: "Partner Commissions",
+                      value: `${currency}${totalCommissionsCredited.toLocaleString()}`,
+                      sub: `${settings.defaultCommissionRate}% rate`,
+                      detail: "Total commissions credited to partner wallets on paid orders.",
+                      icon: Users,
+                      accent: "text-amber-700",
+                      onClick: () => setActiveTab("AFFILIATES"),
+                    },
+                    {
+                      label: "Payouts Disbursed",
+                      value: `${currency}${totalPayoutsDisbursed.toLocaleString()}`,
+                      sub: `${pendingWithdrawalsCount} pending`,
+                      detail: "Total commission cash transferred to partner bank accounts.",
+                      icon: Landmark,
+                      accent: "text-neutral-600",
+                      onClick: () => setActiveTab("WITHDRAWALS"),
+                    },
+                  ].map((card) => {
+                    const Icon = card.icon;
+                    return (
+                      <button
+                        key={card.label}
+                        type="button"
+                        onClick={card.onClick}
+                        className="btn-3d-pearl text-left rounded-[22px] sm:rounded-[24px] p-4 sm:p-5 space-y-3 min-w-0 cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="icon-3d-orb-dark flex h-10 w-10 items-center justify-center rounded-2xl">
+                            <Icon className="w-4 h-4 stroke-[2.3]" />
+                          </div>
+                          <span
+                            className={`rounded-full bg-neutral-200/80 px-2.5 py-0.5 text-[11px] font-bold ${card.accent}`}
+                          >
+                            {card.sub}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-neutral-500">
+                            {card.label}
+                          </div>
+                          <div className="mt-0.5 font-mono text-xl sm:text-2xl font-black text-neutral-900 truncate">
+                            {card.value}
+                          </div>
+                          <p className="mt-1.5 text-[11px] font-medium text-neutral-600 leading-relaxed">
+                            {card.detail}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Net Commercial Position Card */}
+                <div
+                  style={lightCard3D}
+                  className="rounded-[24px] sm:rounded-[26px] p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4"
+                >
+                  <div className="rounded-2xl bg-white/80 border border-neutral-500/30 p-4">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                      Net Retained Revenue
+                    </div>
+                    <div className="mt-1 font-mono text-lg sm:text-xl font-black text-emerald-700">
+                      {currency}
+                      {Math.max(
+                        0,
+                        collectedRevenue - totalCommissionsCredited
+                      ).toLocaleString()}
+                    </div>
+                    <div className="mt-1 text-[11px] text-neutral-600">
+                      Collected revenue minus partner commissions
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl bg-white/80 border border-neutral-500/30 p-4">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                      Unpaid Wallet Liability
+                    </div>
+                    <div className="mt-1 font-mono text-lg sm:text-xl font-black text-amber-700">
+                      {currency}
+                      {Math.max(
+                        0,
+                        totalCommissionsCredited - totalPayoutsDisbursed
+                      ).toLocaleString()}
+                    </div>
+                    <div className="mt-1 text-[11px] text-neutral-600">
+                      Credited commissions not yet withdrawn
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl bg-white/80 border border-neutral-500/30 p-4">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                      Outstanding Invoices
+                    </div>
+                    <div className="mt-1 font-mono text-lg sm:text-xl font-black text-neutral-900">
+                      {currency}
+                      {Math.max(
+                        0,
+                        grossBilledVolume - collectedRevenue
+                      ).toLocaleString()}
+                    </div>
+                    <div className="mt-1 text-[11px] text-neutral-600">
+                      Billed invoice value awaiting client payment
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ===============================================================
+                VIEW 3: CLIENT INVOICES & REFERRALS
                =============================================================== */}
             {activeTab === "REFERRALS" && (
               <div
@@ -1467,7 +1622,7 @@ export default function AdminPortalPage() {
         aria-label="Admin mobile navigation"
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/15 bg-[#141720]/95 backdrop-blur-xl px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgba(0,0,0,0.45)]"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1.5">
+        <div className="mx-auto grid max-w-lg grid-cols-6 gap-1">
           {sidebarNav.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -1527,119 +1682,189 @@ export default function AdminPortalPage() {
             </div>
 
             <form onSubmit={handleGenerateInvoice} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-neutral-600 mb-1">
-                  What is the client buying? *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={itemDesc}
-                  onChange={(e) => setItemDesc(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-medium text-neutral-900 focus:border-neutral-900 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-neutral-600 mb-1">
-                    Quantity *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={itemQty}
-                    onChange={(e) => setItemQty(Number(e.target.value))}
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-neutral-600 mb-1">
-                    Price ({currency}) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min={1000}
-                    value={itemUnitPrice}
-                    onChange={(e) => setItemUnitPrice(Number(e.target.value))}
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Product Margin Tier Commission Selector */}
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-neutral-600">
-                  Product Category Commission Rate *
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(
-                    [
-                      { id: "STANDARD", label: "Standard (5%)", rate: 5 },
-                      { id: "PREMIUM", label: "Premium NFC (7%)", rate: 7 },
-                      { id: "HIGH_MARGIN", label: "Luxury Metal (10%)", rate: 10 },
-                      { id: "CUSTOM", label: "Custom Deal %", rate: invoiceCommissionRate },
-                    ] as const
-                  ).map((tier) => (
-                    <button
-                      key={tier.id}
-                      type="button"
-                      onClick={() => {
-                        setInvoiceCategory(tier.id);
-                        if (tier.id !== "CUSTOM") {
-                          setInvoiceCommissionRate(tier.rate);
-                        }
-                      }}
-                      className={`rounded-xl px-3 py-2 text-[11px] font-extrabold cursor-pointer ${
-                        invoiceCategory === tier.id
-                          ? "btn-3d-obsidian"
-                          : "btn-3d-pearl"
-                      }`}
+              <div className="space-y-3">
+                {invoiceLineItems.map((item, idx) => {
+                  const lineTotal =
+                    Number(item.quantity || 0) * Number(item.unitPrice || 0);
+                  const lineCommission = Math.round(
+                    (lineTotal * Number(item.commissionRate || 0)) / 100
+                  );
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-2xl border border-neutral-500/35 bg-white/75 p-3.5 space-y-3"
                     >
-                      {tier.label}
-                    </button>
-                  ))}
-                </div>
-                {invoiceCategory === "CUSTOM" && (
-                  <input
-                    type="number"
-                    step="0.5"
-                    min={0}
-                    max={30}
-                    value={invoiceCommissionRate}
-                    onChange={(e) =>
-                      setInvoiceCommissionRate(Number(e.target.value))
-                    }
-                    placeholder="Custom %"
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
-                  />
-                )}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-600">
+                          Material / Item #{idx + 1}
+                        </span>
+                        {invoiceLineItems.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeInvoiceItem(idx)}
+                            aria-label={`Remove item ${idx + 1}`}
+                            className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2.5 py-1 text-[10px] font-bold text-red-700 hover:bg-red-500/20 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-600 mb-1">
+                          What is the client buying? *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. 24K Gold Metal Card or PVC Staff IDs"
+                          value={item.description}
+                          onChange={(e) =>
+                            updateInvoiceItem(idx, {
+                              description: e.target.value,
+                            })
+                          }
+                          className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm font-medium text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[11px] font-bold text-neutral-600 mb-1">
+                            Quantity *
+                          </label>
+                          <input
+                            type="number"
+                            required
+                            min={1}
+                            value={item.quantity}
+                            onChange={(e) =>
+                              updateInvoiceItem(idx, {
+                                quantity: Number(e.target.value),
+                              })
+                            }
+                            className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-neutral-600 mb-1">
+                            Unit Price ({currency}) *
+                          </label>
+                          <input
+                            type="number"
+                            required
+                            min={100}
+                            value={item.unitPrice}
+                            onChange={(e) =>
+                              updateInvoiceItem(idx, {
+                                unitPrice: Number(e.target.value),
+                              })
+                            }
+                            className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Per-Item Product Category Commission Selector */}
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold text-neutral-600">
+                          Product Category Commission Rate *
+                        </label>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {(
+                            [
+                              { id: "STANDARD", label: "Standard (5%)", rate: 5 },
+                              { id: "PREMIUM", label: "Premium (7%)", rate: 7 },
+                              { id: "HIGH_MARGIN", label: "Luxury (10%)", rate: 10 },
+                              {
+                                id: "CUSTOM",
+                                label: "Custom Deal",
+                                rate: item.commissionRate,
+                              },
+                            ] as const
+                          ).map((tier) => (
+                            <button
+                              key={tier.id}
+                              type="button"
+                              onClick={() =>
+                                updateInvoiceItem(idx, {
+                                  productCategory: tier.id,
+                                  ...(tier.id !== "CUSTOM"
+                                    ? { commissionRate: tier.rate }
+                                    : {}),
+                                })
+                              }
+                              className={`rounded-xl px-2.5 py-2 text-[11px] font-extrabold cursor-pointer ${
+                                item.productCategory === tier.id
+                                  ? "btn-3d-obsidian"
+                                  : "btn-3d-pearl"
+                              }`}
+                            >
+                              {tier.label}
+                            </button>
+                          ))}
+                        </div>
+                        {item.productCategory === "CUSTOM" && (
+                          <input
+                            type="number"
+                            step="0.5"
+                            min={0}
+                            max={30}
+                            value={item.commissionRate}
+                            onChange={(e) =>
+                              updateInvoiceItem(idx, {
+                                commissionRate: Number(e.target.value),
+                              })
+                            }
+                            placeholder="Custom %"
+                            className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2 font-mono text-sm font-bold text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                          />
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-neutral-300/80">
+                        <span className="font-medium text-neutral-600">
+                          Subtotal: {currency}
+                          {lineTotal.toLocaleString()}
+                        </span>
+                        <span className="font-mono font-bold text-emerald-700">
+                          +{currency}
+                          {lineCommission.toLocaleString()} ({item.commissionRate}%)
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
+
+              <button
+                type="button"
+                onClick={addInvoiceItem}
+                className="btn-3d-pearl w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-xs font-extrabold cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Another Material / Product</span>
+              </button>
 
               <div className="rounded-2xl border border-neutral-300 bg-white/80 p-4 space-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span className="font-medium text-neutral-600">
-                    Total Client Invoice:
+                    Total Client Invoice ({invoiceLineItems.length}{" "}
+                    {invoiceLineItems.length === 1 ? "item" : "items"}):
                   </span>
                   <span className="font-mono font-bold text-neutral-900">
                     {currency}
-                    {(Number(itemQty) * Number(itemUnitPrice)).toLocaleString()}
+                    {modalInvoiceTotal.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium text-neutral-600">
-                    Partner&apos;s {invoiceCommissionRate}% Commission:
+                    Total Partner Commission:
                   </span>
                   <span className="font-mono font-black text-emerald-700">
                     {currency}
-                    {Math.round(
-                      (Number(itemQty) *
-                        Number(itemUnitPrice) *
-                        Number(invoiceCommissionRate)) /
-                        100
-                    ).toLocaleString()}
+                    {modalTotalCommission.toLocaleString()}
                   </span>
                 </div>
               </div>

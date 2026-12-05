@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 
-const WORDS = ["Turn", "Your", "Network", "Into", "Recurring", "Cash"];
+const WORDS = ["YOUR NETWORK.", "YOUR INFLUENCE.", "NEW OPPORTUNITIES"];
 
 // 48 Dynamic Golden Ember Particles with precise card assembly coordinates
 const PARTICLES = Array.from({ length: 48 }).map((_, i) => {
@@ -301,7 +301,7 @@ export function SitePreloader({ onGlideStart, onComplete }: SitePreloaderProps) 
               >
                 <span
                   style={{ color: "#FFFFFF", opacity: 1 }}
-                  className="inline-block font-bold sm:font-extrabold tracking-tight leading-[1.08] text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white select-none"
+                  className="inline-block font-bold sm:font-extrabold tracking-tight leading-[1.12] text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white select-none"
                 >
                   {currentTyped || word}
                   {showCursor && (

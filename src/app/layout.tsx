@@ -12,9 +12,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "IDENTIFINE — Partner & Affiliate Commission App",
+  title: "Identifine Partners Network",
   description:
-    "Refer businesses to Identifine, track official client invoices, earn 7.5% commission on every paid invoice, and withdraw directly to your bank account.",
+    "Join the Identifine & Xtreme Cardz Partners Network. Introduce corporate clients, track official client invoices, earn commercial commissions on every paid invoice, and withdraw directly to your bank account.",
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.png",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Identifine",
+    title: "Identifine Partners Network",
   },
 };
 

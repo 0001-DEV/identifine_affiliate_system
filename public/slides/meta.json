@@ -1,0 +1,187 @@
+{
+  "xtremecardz": {
+    "count": 62,
+    "links": {
+      "8": [
+        {
+          "uri": "https://xtremecardz.com/",
+          "text": "xtremecardz.com",
+          "rect": [
+            0.1296,
+            0.7806,
+            0.2557,
+            0.8169
+          ]
+        }
+      ],
+      "57": [
+        {
+          "uri": "https://xtremecardz.com/",
+          "text": "xtremecardz.com",
+          "rect": [
+            0.1562,
+            0.3121,
+            0.2782,
+            0.3469
+          ]
+        }
+      ],
+      "62": [
+        {
+          "uri": "https://xtremecardz.com/",
+          "text": "Xtreme Cardz home page",
+          "rect": [
+            0.1046,
+            0.242,
+            0.2763,
+            0.2761
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/about-us/",
+          "text": "About Us",
+          "rect": [
+            0.1046,
+            0.3106,
+            0.1669,
+            0.3446
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/products/",
+          "text": "Products",
+          "rect": [
+            0.1046,
+            0.3791,
+            0.1655,
+            0.4131
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/smart-cards/",
+          "text": "Smart Cards",
+          "rect": [
+            0.1046,
+            0.4476,
+            0.1889,
+            0.4817
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/access-control/",
+          "text": "Access Control",
+          "rect": [
+            0.1046,
+            0.5161,
+            0.2076,
+            0.5502
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/accessories/",
+          "text": "Accessories",
+          "rect": [
+            0.1046,
+            0.5846,
+            0.1866,
+            0.6187
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/our-clients/",
+          "text": "Our Clients",
+          "rect": [
+            0.1046,
+            0.6531,
+            0.1804,
+            0.6872
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/contact-us/",
+          "text": "Contact Us",
+          "rect": [
+            0.1046,
+            0.7217,
+            0.1803,
+            0.7557
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/access-control-metal-id-card/",
+          "text": "Metal Access ID Card",
+          "rect": [
+            0.5483,
+            0.242,
+            0.6922,
+            0.2761
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/plastic-access-control-id-card/",
+          "text": "Plastic Access Control ID Card",
+          "rect": [
+            0.5483,
+            0.3106,
+            0.7533,
+            0.3446
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/gun-metal-business-card/",
+          "text": "Gun Metal Business Card",
+          "rect": [
+            0.5483,
+            0.3791,
+            0.7169,
+            0.4131
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/black-matte-metal-nfc-business-card/",
+          "text": "Black Matte Metal NFC Business Card",
+          "rect": [
+            0.5483,
+            0.4476,
+            0.8004,
+            0.4817
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/de-titan-smart-card-3-in-1-multifunctional-card/",
+          "text": "De-titan Smart Card",
+          "rect": [
+            0.5483,
+            0.5161,
+            0.6867,
+            0.5502
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/du-plex-smart-card-2-in-1-multifunctional-card/",
+          "text": "Du-plex Smart Card",
+          "rect": [
+            0.5483,
+            0.5846,
+            0.6831,
+            0.6187
+          ]
+        },
+        {
+          "uri": "https://xtremecardz.com/bamboo-business-card/",
+          "text": "Bamboo Business Card",
+          "rect": [
+            0.5483,
+            0.6531,
+            0.7042,
+            0.6872
+          ]
+        }
+      ]
+    }
+  },
+  "cr8": {
+    "count": 28,
+    "links": {}
+  }
+}

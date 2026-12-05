@@ -134,6 +134,11 @@ export function MarketingFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/products/cr8" style={{ color: "#FFFFFF" }} className="!text-white hover:text-amber-400 transition">
+                  CR8 2025–2026 Works
+                </Link>
+              </li>
+              <li>
                 <Link href="/faq" style={{ color: "#FFFFFF" }} className="!text-white hover:text-amber-400 transition">
                   Partner FAQ
                 </Link>

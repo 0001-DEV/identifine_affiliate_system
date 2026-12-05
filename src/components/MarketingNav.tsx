@@ -29,46 +29,50 @@ const xtremeCardzServices = [
   {
     title: "Metal Business Cards",
     desc: "Gun Metal, Gold, Black Matte & Brushed Stainless Steel finishes",
-    href: "/products/xtremecardz#metal-cards",
+    href: "/products/xtremecardz#slide-12",
   },
   {
     title: "Plastic & Corporate ID Cards",
     desc: "Classic Lustre, Carbon Fibre, Eggshell, Frosted Translucent & Nubis",
-    href: "/products/xtremecardz#plastic-cards",
+    href: "/products/xtremecardz#slide-20",
   },
   {
     title: "Smart Cards (NFC)",
     desc: "Black Matte Metal NFC, De-Titan 3-in-1, Du-Plex 2-in-1 & Bamboo NFC",
-    href: "/products/xtremecardz#smart-cards",
+    href: "/products/xtremecardz#slide-28",
   },
   {
     title: "Access Control Cards",
     desc: "Embedded RFID & NFC chips for security doors, attendance & VIP passes",
-    href: "/products/xtremecardz#access-control",
+    href: "/products/xtremecardz#slide-33",
   },
   {
     title: "Accessories & Lanyards",
     desc: "Leather & metal card holders, silicone cases and custom branded lanyards",
-    href: "/products/xtremecardz#accessories",
+    href: "/products/xtremecardz#slide-38",
   },
 ];
 
 const cr8Services = [
   {
     title: "Brand Memorability",
-    desc: "Brand strategy, brand architecture & visual systems",
+    desc: "Bespoke corporate memorabilia — Rainoil, Guinness, Optiva & more",
+    href: "/products/cr8#slide-02",
   },
   {
     title: "Tangible Thinking",
-    desc: "Industrial design, concept development & rapid prototyping",
+    desc: "Industrial design, custom mugs, flasks, journals & desk pieces",
+    href: "/products/cr8#slide-08",
   },
   {
     title: "Brand Signatures",
-    desc: "Corporate gifts, brand memorabilia & bespoke commemorative items",
+    desc: "Executive gift boxes, custom calendars & commemorative suites",
+    href: "/products/cr8#slide-14",
   },
   {
     title: "Creative Direction",
-    desc: "Multi-platform visual storytelling & experiential campaigns",
+    desc: "Bespoke brand editions for Google, Renaissance & Stanbic IBTC",
+    href: "/products/cr8#slide-16",
   },
 ];
 
@@ -355,76 +359,99 @@ export function MarketingNav() {
                           </div>
 
                           {/* Column 2: XTREME CARDZ */}
-                          <div className="pl-8 md:pl-10 space-y-4">
-                            <div className="pb-3 border-b border-neutral-100 flex items-center justify-between gap-2">
+                          <div className="pl-8 md:pl-10 space-y-4 flex flex-col justify-between">
+                            <div className="space-y-4">
+                              <div className="pb-3 border-b border-neutral-100">
+                                <Link
+                                  href="/products/xtremecardz"
+                                  onClick={() => setProductsDropdownOpen(false)}
+                                  className="font-black text-base uppercase tracking-wider text-black hover:text-[#F59E0B] transition-colors"
+                                >
+                                  XTREME CARDZ
+                                </Link>
+                              </div>
+                              <p className="text-xs text-neutral-500 font-medium leading-relaxed">
+                                Ultra-luxury metal business cards, corporate ID finishes, smart NFC cards & accessories.
+                              </p>
+                              <ul className="space-y-2.5">
+                                {xtremeCardzServices.map((item, idx) => (
+                                  <li key={idx}>
+                                    <Link
+                                      href={item.href}
+                                      onClick={() => setProductsDropdownOpen(false)}
+                                      className="group/item block rounded-xl p-2.5 -mx-2.5 hover:bg-neutral-50 transition-colors"
+                                    >
+                                      <div className="text-xs font-bold text-black group-hover/item:text-[#F59E0B] transition-colors flex items-center justify-between">
+                                        <span>{item.title}</span>
+                                        <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover/item:opacity-100 -translate-x-1 group-hover/item:translate-x-0 transition-all text-[#F59E0B]" />
+                                      </div>
+                                      <div className="text-[11px] text-neutral-500 leading-snug mt-1">
+                                        {item.desc}
+                                      </div>
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <div className="pt-3 border-t border-neutral-100">
                               <Link
                                 href="/products/xtremecardz"
                                 onClick={() => setProductsDropdownOpen(false)}
-                                className="font-black text-base uppercase tracking-wider text-black hover:text-[#F59E0B] transition-colors"
+                                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-black hover:text-[#F59E0B] transition-colors"
                               >
-                                XTREME CARDZ
-                              </Link>
-                              <Link
-                                href="/products/xtremecardz"
-                                onClick={() => setProductsDropdownOpen(false)}
-                                className="text-[10px] font-bold uppercase tracking-wider text-[#B45309] hover:underline"
-                              >
-                                Full Guide →
+                                <span>Open Xtreme Cardz Product Manual</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
                               </Link>
                             </div>
-                            <p className="text-xs text-neutral-500 font-medium leading-relaxed">
-                              Ultra-luxury metal business cards, corporate ID finishes, smart NFC cards & accessories.
-                            </p>
-                            <ul className="space-y-2.5">
-                              {xtremeCardzServices.map((item, idx) => (
-                                <li key={idx}>
-                                  <Link
-                                    href={item.href}
-                                    onClick={() => setProductsDropdownOpen(false)}
-                                    className="group/item block rounded-xl p-2.5 -mx-2.5 hover:bg-neutral-50 transition-colors"
-                                  >
-                                    <div className="text-xs font-bold text-black group-hover/item:text-[#F59E0B] transition-colors flex items-center justify-between">
-                                      <span>{item.title}</span>
-                                      <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover/item:opacity-100 -translate-x-1 group-hover/item:translate-x-0 transition-all text-[#F59E0B]" />
-                                    </div>
-                                    <div className="text-[11px] text-neutral-500 leading-snug mt-1">
-                                      {item.desc}
-                                    </div>
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
                           </div>
 
                           {/* Column 3: CR8 */}
-                          <div className="pl-8 md:pl-10 space-y-4">
-                            <div className="pb-3 border-b border-neutral-100">
-                              <h4 className="font-black text-base uppercase tracking-wider text-black">
-                                CR8
-                              </h4>
+                          <div className="pl-8 md:pl-10 space-y-4 flex flex-col justify-between">
+                            <div className="space-y-4">
+                              <div className="pb-3 border-b border-neutral-100">
+                                <Link
+                                  href="/products/cr8"
+                                  onClick={() => setProductsDropdownOpen(false)}
+                                  className="font-black text-base uppercase tracking-wider text-black hover:text-[#F59E0B] transition-colors"
+                                >
+                                  CR8
+                                </Link>
+                              </div>
+                              <p className="text-xs text-neutral-500 font-medium leading-relaxed">
+                                Brand memorability, tangible thinking, brand signatures, and bespoke corporate memorabilia.
+                              </p>
+                              <ul className="space-y-2.5">
+                                {cr8Services.map((item, idx) => (
+                                  <li key={idx}>
+                                    <Link
+                                      href={item.href}
+                                      onClick={() => setProductsDropdownOpen(false)}
+                                      className="group/item block rounded-xl p-2.5 -mx-2.5 hover:bg-neutral-50 transition-colors"
+                                    >
+                                      <div className="text-xs font-bold text-black group-hover/item:text-[#F59E0B] transition-colors flex items-center justify-between">
+                                        <span>{item.title}</span>
+                                        <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover/item:opacity-100 -translate-x-1 group-hover/item:translate-x-0 transition-all text-[#F59E0B]" />
+                                      </div>
+                                      <div className="text-[11px] text-neutral-500 leading-snug mt-1">
+                                        {item.desc}
+                                      </div>
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
                             </div>
-                            <p className="text-xs text-neutral-500 font-medium leading-relaxed">
-                              Brand memorability, tangible thinking, brand signatures, and industrial design.
-                            </p>
-                            <ul className="space-y-2.5">
-                              {cr8Services.map((item, idx) => (
-                                <li key={idx}>
-                                  <Link
-                                    href="/#products"
-                                    onClick={handleProductScroll}
-                                    className="group/item block rounded-xl p-2.5 -mx-2.5 hover:bg-neutral-50 transition-colors"
-                                  >
-                                    <div className="text-xs font-bold text-black group-hover/item:text-[#F59E0B] transition-colors flex items-center justify-between">
-                                      <span>{item.title}</span>
-                                      <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover/item:opacity-100 -translate-x-1 group-hover/item:translate-x-0 transition-all text-[#F59E0B]" />
-                                    </div>
-                                    <div className="text-[11px] text-neutral-500 leading-snug mt-1">
-                                      {item.desc}
-                                    </div>
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
+
+                            <div className="pt-3 border-t border-neutral-100">
+                              <Link
+                                href="/products/cr8"
+                                onClick={() => setProductsDropdownOpen(false)}
+                                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-black hover:text-[#F59E0B] transition-colors"
+                              >
+                                <span>Open CR8 2025–2026 Works</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </Link>
+                            </div>
                           </div>
                         </div>
 
@@ -596,18 +623,20 @@ export function MarketingNav() {
 
                         {/* CR8 */}
                         <div>
-                          <h5 className="font-black text-xs uppercase tracking-wider text-black">
-                            CR8
-                          </h5>
+                          <Link
+                            href="/products/cr8"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="font-black text-xs uppercase tracking-wider text-black hover:text-[#F59E0B] inline-flex items-center gap-1"
+                          >
+                            <span>CR8</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
                           <ul className="mt-1.5 space-y-1">
                             {cr8Services.map((item, idx) => (
                               <li key={idx}>
                                 <Link
-                                  href="/#products"
-                                  onClick={(e) => {
-                                    handleProductScroll(e);
-                                    setMobileMenuOpen(false);
-                                  }}
+                                  href={item.href}
+                                  onClick={() => setMobileMenuOpen(false)}
                                   className="text-xs text-neutral-600 hover:text-black block py-0.5"
                                 >
                                   {item.title}
